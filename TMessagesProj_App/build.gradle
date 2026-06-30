@@ -194,5 +194,5 @@ android {
 
 // Version code digit by flavor and the variant filter are in TelegramBuildAppPlugin.
 telegramApp {
-    apkName = "app.apk"
+    apkName = "Justgram.apk"
 }
