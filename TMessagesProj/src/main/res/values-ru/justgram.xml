@@ -139,6 +139,9 @@
 
     <string name="JustgramUpdateTitle">Обновить Justgram</string>
 
+    <string name="iOSMessageInputField">Поле ввода сообщений в стиле iOS</string>
+    <string name="iOSMessageInputFieldNotice">Переносит значок скрепки влево и разделяет кнопки на отдельные «пузыри». При включении режим меню вложений не действует.</string>
+
     <string name="MutualContact">Взаимный контакт</string>
 
 </resources>

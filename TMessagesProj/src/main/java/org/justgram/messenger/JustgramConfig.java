@@ -64,6 +64,7 @@ public class JustgramConfig {
     public static String xrayActiveProfileId = null;
 
     public static boolean useChatAttachMediaMenu = false;
+    public static boolean iOSMessageInputField = false;
 
     static {
         loadConfig();
@@ -127,6 +128,7 @@ public class JustgramConfig {
             disableAiEdit = preferences.getBoolean("disableAiEdit", true);
             altSoundIn = preferences.getBoolean("altSoundIn", false);
             useChatAttachMediaMenu = preferences.getBoolean("useChatAttachMediaMenu", false);
+            iOSMessageInputField = preferences.getBoolean("iOSMessageInputField", false);
 
             xrayRandomPort = preferences.getBoolean("xrayRandomPort", false);
             xrayLocalPort = preferences.getInt("xrayLocalPort", 25565);
@@ -185,6 +187,7 @@ public class JustgramConfig {
             editor.putBoolean("disableAiEdit", disableAiEdit);
             editor.putBoolean("altSoundIn", altSoundIn);
             editor.putBoolean("useChatAttachMediaMenu", useChatAttachMediaMenu);
+            editor.putBoolean("iOSMessageInputField", iOSMessageInputField);
 
             editor.putBoolean("xrayRandomPort", xrayRandomPort);
             editor.putInt("xrayLocalPort", xrayLocalPort);

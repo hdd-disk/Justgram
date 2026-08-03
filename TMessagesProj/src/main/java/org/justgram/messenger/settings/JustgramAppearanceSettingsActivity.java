@@ -51,6 +51,7 @@ public class JustgramAppearanceSettingsActivity extends BaseFragment {
     private final static int ID_MD3_PROFILE_ACTIONS = 13;
     private final static int ID_MD3_NAVIGATION_ANIMATION = 14;
     private final static int ID_PREDICTIVE_BACK_MODE = 15;
+    private final static int ID_IOS_MESSAGE_INPUT_FIELD = 16;
 
     private final static int TITLE_MODE_DEFAULT = 0;
     private final static int TITLE_MODE_CUSTOM = 1;
@@ -117,9 +118,10 @@ public class JustgramAppearanceSettingsActivity extends BaseFragment {
 
         items.add(UItem.asCheck(ID_ADAPTIVE_CHAT_TITLE, getString(R.string.AdaptiveChatTitle)).setChecked(JustgramConfig.adaptiveChatTitle));
         items.add(UItem.asCheck(ID_HIDE_CALL_BUTTON, getString(R.string.HideCallButton)).setChecked(JustgramConfig.hideCallButton));
+        items.add(UItem.asCheck(ID_IOS_MESSAGE_INPUT_FIELD, getString(R.string.iOSMessageInputField)).setChecked(JustgramConfig.iOSMessageInputField));
         adapter.whiteSectionEnd();
 
-        items.add(UItem.asShadow(null));
+        items.add(UItem.asShadow(JustgramConfig.iOSMessageInputField ? getString(R.string.iOSMessageInputFieldNotice) : null));
 
         adapter.whiteSectionStart();
         items.add(SettingsActivity.SettingCell.Factory.of(ID_APP_NAVIGATION_SETTINGS, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.msg_list, getString(R.string.AppNavigation), null));
@@ -175,6 +177,14 @@ public class JustgramAppearanceSettingsActivity extends BaseFragment {
                 break;
             case ID_HIDE_CALL_BUTTON:
                 JustgramConfig.hideCallButton = !JustgramConfig.hideCallButton;
+                JustgramConfig.saveConfig();
+                listView.adapter.update(true);
+                if (parentLayout != null) {
+                    parentLayout.rebuildAllFragmentViews(true, true);
+                }
+                break;
+            case ID_IOS_MESSAGE_INPUT_FIELD:
+                JustgramConfig.iOSMessageInputField = !JustgramConfig.iOSMessageInputField;
                 JustgramConfig.saveConfig();
                 listView.adapter.update(true);
                 if (parentLayout != null) {

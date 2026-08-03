@@ -189,6 +189,9 @@
 
     <string name="JustgramUpdateTitle">Update Justgram</string>
 
+    <string name="iOSMessageInputField">iOS-styled message input field</string>
+    <string name="iOSMessageInputFieldNotice">Moves the attachment icon to the left and splits buttons into separate bubbles. Overrides the attach-enter-menu mode while enabled</string>
+
     <string name="MutualContact">Mutual contact</string>
 
 </resources>
