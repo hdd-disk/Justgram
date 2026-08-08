@@ -43,6 +43,7 @@ public class Utilities {
     public static volatile DispatchQueue2 searchQueue = new DispatchQueue2("searchQueue");
     public static volatile DispatchQueue2 phoneBookQueue = new DispatchQueue2("phoneBookQueue");
     public static volatile DispatchQueue2 themeQueue = new DispatchQueue2("themeQueue");
+    public static volatile DispatchQueue2 pluginsQueue = new DispatchQueue2("pluginsQueue");
     public static volatile DispatchQueue2 externalNetworkQueue = new DispatchQueue2("externalNetworkQueue");
     public static volatile DispatchQueue videoPlayerQueue;
 

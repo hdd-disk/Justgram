@@ -1,4 +1,10 @@
-import org.gradle.nativeplatform.platform.internal.DefaultNativePlatform
+import java.nio.file.Paths
+import org.gradle.internal.os.OperatingSystem
+import org.telegram.chaquopy.ChaquopyBuildJson
+import org.telegram.chaquopy.ChaquopyClangLink
+import org.telegram.chaquopy.ChaquopyCythonize
+import org.telegram.chaquopy.ChaquopyFreezeBootstrap
+import org.telegram.chaquopy.ChaquopyFreezeStdlibAbi
 
 apply plugin: 'com.android.library'
 apply plugin: 'org.telegram.build-plugin'
@@ -34,14 +40,66 @@ idea {
 repositories {
     mavenCentral()
     google()
+    maven { url 'https://chaquo.com/maven-central' }
 }
 
 configurations {
     compile.exclude module: 'support-v4'
+    chaquopyTargetJni
+    chaquopyStdlibPyc
+    chaquopyGradlePlugin
 }
+
+def nativeTarget = getProps('NATIVE_TARGET') ?: System.getenv('NATIVE_TARGET') ?: (project.hasProperty('NATIVE_TARGET') ? project.property('NATIVE_TARGET') : '')
+
+// Plugin package is arm-only: shadowhook doesn't support x86.
+def pluginAbis = ['armeabi-v7a', 'arm64-v8a']
+def normalAbis = ['armeabi-v7a', 'arm64-v8a', 'x86_64']
+
+// Java runtime classes come from src/plugin/java/com/chaquo (see README there).
+def chaquopyTargetVersion = '3.11.10-1'
+def chaquopyPluginVersion = '16.1.0'
+def chaquopyAbis = pluginAbis.findAll { nativeTarget.isBlank() || it == nativeTarget }
+def abiToNdkTriple = [
+    'armeabi-v7a': 'arm-linux-androideabi',
+    'arm64-v8a'  : 'aarch64-linux-android',
+    'x86_64'     : 'x86_64-linux-android',
+]
+
+def ndkHostTag = {
+    def os = OperatingSystem.current()
+    if (os.isWindows()) {
+        return 'windows-x86_64'
+    }
+    if (os.isLinux()) {
+        return 'linux-x86_64'
+    }
+    if (os.isMacOsX()) {
+        return System.getProperty('os.arch') == 'aarch64' ? 'darwin-arm64' : 'darwin-x86_64'
+    }
+    throw new GradleException("Unsupported host OS for NDK: ${os}")
+}
+
+def resolveNdkDir = {
+    def ndkDirPath = getProps('ndk.dir') ?: System.getenv('ANDROID_NDK_ROOT') ?: System.getenv('ANDROID_NDK_HOME')
+    if (ndkDirPath != null && !ndkDirPath.isBlank()) {
+        return file(ndkDirPath)
+    }
+    def sdkDirPath = getProps('sdk.dir') ?: System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
+    if (sdkDirPath != null && !sdkDirPath.isBlank()) {
+        def candidate = file("${sdkDirPath}/ndk/27.2.12479018")
+        if (candidate.exists()) {
+            return candidate
+        }
+    }
+    return null
+}
+
+def resolvedNdkDir = resolveNdkDir()
 
 configurations.all {
     exclude group: 'androidx.recyclerview', module: 'recyclerview'
+    exclude group: 'org.jetbrains', module: 'annotations-java5'
 }
 
 dependencies {
@@ -111,10 +169,45 @@ android {
     buildToolsVersion '36.0.0'
     ndkVersion "27.2.12479018"
 
+    // splits.abi is not flavor-aware; the plugin flavor prunes x86_64 and universal below.
+    splits {
+        abi {
+            enable = true
+            reset()
+            include(*(nativeTarget.isBlank() ? normalAbis : [nativeTarget]))
+            universalApk = nativeTarget.isBlank()
+        }
+    }
+
+    flavorDimensions 'runtime'
+
+    productFlavors {
+        normal {
+            dimension 'runtime'
+            ndk.abiFilters.addAll(normalAbis)
+            externalNativeBuild.cmake.arguments '-DENABLE_PLUGINS=OFF'
+        }
+        plugin {
+            dimension 'runtime'
+            ndk.abiFilters.addAll(pluginAbis)
+            externalNativeBuild.cmake.arguments '-DENABLE_PLUGINS=ON'
+            proguardFiles 'proguard-plugin-rules.pro'
+            consumerProguardFiles 'proguard-plugin-rules.pro'
+        }
+    }
+
+    sourceSets.main.jniLibs.srcDirs = ['./jni/']
+    sourceSets.plugin.jniLibs.srcDirs += "$buildDir/generated/chaquopyJniLibs"
+    sourceSets.plugin.assets.srcDirs += "$buildDir/generated/chaquopyBootstrapNative"
+    sourceSets.plugin.assets.srcDirs += "$buildDir/generated/chaquopyStdlib"
+    sourceSets.plugin.assets.srcDirs += "$buildDir/generated/chaquopyBootstrap"
+    // Generated build.json carries the hashes of the assets packaged in this build.
+    sourceSets.plugin.assets.srcDirs += "$buildDir/generated/chaquopyBuildJson"
 
     externalNativeBuild {
         cmake {
             path 'jni/CMakeLists.txt'
+            version '3.31.6'
         }
     }
 
@@ -199,6 +292,300 @@ android {
     namespace 'org.telegram.messenger'
 }
 
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.14.0'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.media:media:1.7.0'
+    implementation 'androidx.palette:palette:1.0.0'
+    implementation 'androidx.exifinterface:exifinterface:1.3.6'
+    implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
+    implementation "androidx.sharetarget:sharetarget:1.2.0"
+    implementation 'androidx.interpolator:interpolator:1.0.0'
+    implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'androidx.webkit:webkit:1.14.0'
+
+    // zxing core is Apache-2.0 pure Java on Maven Central, not Play Services;
+    // the com.google group id is a naming coincidence. Upstream dropped its
+    // vendored copy of these sources in 12.10.0 in favour of the artifact.
+    implementation 'com.google.zxing:core:3.5.4'
+
+    implementation "androidx.lifecycle:lifecycle-runtime:2.7.0"
+    implementation 'androidx.car.app:app:1.7.0'
+    implementation 'androidx.car.app:app-projected:1.4.0'
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
+
+    compileOnly 'org.checkerframework:checker-qual:2.5.2'
+    compileOnly 'org.checkerframework:checker-compat-qual:2.5.0'
+
+    implementation 'com.googlecode.mp4parser:isoparser:1.0.6'
+    implementation 'com.stripe:stripe-android:2.0.2'
+    implementation 'com.google.code.gson:gson:2.11.0'
+    implementation 'com.google.guava:guava:31.1-android'
+
+    implementation "androidx.credentials:credentials:1.6.0-alpha04"
+
+    implementation "io.noties.markwon:core:4.6.2"
+    implementation "io.noties.markwon:ext-strikethrough:4.6.2"
+    implementation "io.noties.markwon:ext-tables:4.6.2"
+    implementation "io.noties.markwon:html:4.6.2"
+    implementation "io.noties.markwon:inline-parser:4.6.2"
+    implementation("io.noties.markwon:ext-latex:4.6.2") {
+        exclude group: 'ru.noties', module: 'jlatexmath-android'
+    }
+
+    api project(":TMessagesProj_Modules:media3:media-lib-exoplayer")
+    api project(":TMessagesProj_Modules:media3:media-lib-exoplayer-dash")
+    api project(":TMessagesProj_Modules:media3:media-lib-exoplayer-hls")
+    api project(":TMessagesProj_Modules:media3:media-lib-decoder-ffmpeg")
+    api project(":TMessagesProj_Modules:media3:media-lib-session")
+    api project(':jlatexmath')
+
+    constraints {
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.0") {
+            because("kotlin-stdlib-jdk7 is now a part of kotlin-stdlib")
+        }
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.0") {
+            because("kotlin-stdlib-jdk8 is now a part of kotlin-stdlib")
+        }
+    }
+
+    // Pinned to 3.0.x: 3.1.0 bumped kotlin-stdlib to 2.2.20 (3.2.0+ to 2.3.0), which exceeds
+    // what R8 8.6.27 (AGP 8.6.x) can parse. Lift when upgrading AGP to 8.7+ (needs Gradle 8.9+).
+    // 3.0.10 is the last of that line and fixes push delivery here: the connector binds our
+    // PushService to hand over an event and unbinds on a fixed timer; 3.0.9 gave it 1s, which
+    // the cold start of this app regularly loses, and a bind that never connects leaves the
+    // connector's internal event queue stuck for the whole process (no endpoint, no messages).
+    // 3.0.10 raises that window to 5s and keeps kotlin-stdlib 2.0.21, so the R8 pin still holds.
+    implementation 'org.unifiedpush.android:connector:3.0.10'
+    // Pinned to 3.0.0 for the same reason: 3.1.0 requires kotlin-stdlib 2.3.0.
+    implementation 'org.unifiedpush.android:embedded-fcm-distributor:3.0.0'
+    // kotlin-stdlib 2.0.20 via okhttp/okio — safe with R8 8.6.27. Re-check on major version bumps.
+    implementation 'org.maplibre.gl:android-sdk:13.0.1'
+
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+
+    // Plugin runtime only. Chaquopy Java classes are built from src/plugin/java/com/chaquo
+    // (the upstream artifact lacks fork members such as Reflector.dirAll()).
+    pluginImplementation 'com.linkedin.dexmaker:dexmaker:2.28.3'
+    pluginImplementation 'org.mvel:mvel2:2.5.2.Final'
+    chaquopyAbis.each { abi ->
+        chaquopyTargetJni "com.chaquo.python:target:${chaquopyTargetVersion}:${abi}@zip"
+    }
+    chaquopyStdlibPyc "com.chaquo.python:target:${chaquopyTargetVersion}:stdlib-pyc@zip"
+    chaquopyGradlePlugin "com.chaquo.python:gradle:${chaquopyPluginVersion}@jar"
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+}
+
+def chaquopyTargetJniConfig = configurations.getByName("chaquopyTargetJni")
+def chaquopyStdlibPycConfig = configurations.getByName("chaquopyStdlibPyc")
+def chaquopyGradlePluginConfig = configurations.getByName("chaquopyGradlePlugin")
+
+// The Chaquopy Java bridge is compiled from source (jni/chaquopy). Recipe mirrors upstream
+// Chaquopy 16.1.0 product/runtime: Cython 3.0.11 -> NDK clang at the app's minSdk level.
+// Artifacts per ABI:
+//   chaquopy.so         - Cython bootstrap module (asset chaquopy/bootstrap-native/<abi>/java/)
+//   libchaquopy_java.so - JNI bridge for com.chaquo.python.* (lib/<abi>/)
+def chaqSrcDir = file('jni/chaquopy')
+def chaqGenDir = layout.buildDirectory.dir('chaquopy')
+
+def chaqClangTargets = ['armeabi-v7a': 'armv7a-linux-androideabi27', 'arm64-v8a': 'aarch64-linux-android27']
+
+def cythonizeChaquopy = tasks.register("cythonizeChaquopy", ChaquopyCythonize) {
+    def inDir = new File(chaqSrcDir, 'java')
+    pyxFile.fileValue(new File(inDir, 'chaquopy.pyx'))
+    includes.from(fileTree(inDir) { include('*.pxi', '*.pxd') })
+    outCFile.set(chaqGenDir.map { it.file('cython/chaquopy.c') })
+}
+
+def cythonizeChaquopyJava = tasks.register("cythonizeChaquopyJava", ChaquopyCythonize) {
+    pyxFile.fileValue(new File(chaqSrcDir, 'chaquopy_java.pyx'))
+    includes.from(fileTree(chaqSrcDir) { include('java/*.pxd') })
+    outCFile.set(chaqGenDir.map { it.file('cython/chaquopy_java.c') })
+}
+
+// CPython headers (include/python3.11) and the linkable runtime (jniLibs/<abi>/libpython3.11.so)
+// come from the Chaquopy target artifacts, keeping the bridge ABI-paired with the bundled CPython.
+// include/ is ABI-dependent (pyconfig.h), so each ABI gets its own extraction.
+chaquopyAbis.each { abi ->
+    def extractTarget = tasks.register("extractChaquopyTarget_${abi}", Sync) {
+        def outputDir = file("$buildDir/chaquopy/target/${abi}")
+        inputs.files(chaquopyTargetJniConfig)
+        outputs.dir(outputDir)
+        into(outputDir)
+        from({ chaquopyTargetJniConfig.filter { it.name.endsWith("-${abi}.zip") }.files.collect { zipTree(it) } }) {
+            include('include/**', 'jniLibs/**')
+            includeEmptyDirs = false
+        }
+    }
+
+    def compileBridge = { String taskName, cythonTask, List<String> extraSources, List<String> libs, String soName ->
+        tasks.register(taskName, ChaquopyClangLink) {
+            dependsOn(cythonTask, extractTarget)
+            sources.from(cythonTask.flatMap { it.outCFile })
+            sources.from(extraSources)
+            includeDirs.from(new File(chaqSrcDir, 'c'))
+            includeDirs.from(extractTarget.map { new File(it.destinationDir, 'include/python3.11') })
+            linkDir.fileValue(file("$buildDir/chaquopy/target/${abi}/jniLibs/${abi}"))
+            linkLibs.set(libs)
+            targetTriple.set(chaqClangTargets[abi])
+            if (resolvedNdkDir != null) {
+                ndkDirPath.set(resolvedNdkDir.absolutePath)
+            }
+            outFile.set(chaqGenDir.map { it.file("lib/${abi}/${soName}") })
+        }
+    }
+
+    compileBridge("compileChaquopy_${abi}", cythonizeChaquopy, [], ['python3.11', 'dl', 'android'], 'chaquopy.so')
+    compileBridge("compileChaquopyJava_${abi}", cythonizeChaquopyJava,
+            [new File(chaqSrcDir, 'c/android_platform.c')], ['python3.11', 'log'], 'libchaquopy_java.so')
+}
+
+
+tasks.register("prepareChaquopyJniLibs", Sync) {
+    def outputDir = file("$buildDir/generated/chaquopyJniLibs")
+    inputs.files(chaquopyTargetJniConfig)
+    outputs.dir(outputDir)
+    into(outputDir)
+    from(chaquopyTargetJniConfig.collect { zipTree(it) }) {
+        include('jniLibs/**')
+        eachFile {
+            relativePath = new RelativePath(!file.isDirectory(), *relativePath.segments[1..-1])
+        }
+        includeEmptyDirs = false
+    }
+    chaquopyAbis.each { abi ->
+        from(file("$buildDir/chaquopy/lib/${abi}/libchaquopy_java.so")) {
+            into abi
+        }
+    }
+    dependsOn(chaquopyAbis.collect { "compileChaquopyJava_${it}" })
+    doFirst {
+        if (resolvedNdkDir == null || !resolvedNdkDir.exists()) {
+            throw new GradleException("Android NDK directory is unavailable, cannot package libc++_shared.so for plugin runtime.")
+        }
+    }
+    chaquopyAbis.each { abi ->
+        def triple = abiToNdkTriple[abi]
+        if (triple == null) {
+            throw new GradleException("Unsupported ABI for plugin runtime packaging: ${abi}")
+        }
+        def stlFile = new File(resolvedNdkDir, "toolchains/llvm/prebuilt/${ndkHostTag()}/sysroot/usr/lib/${triple}/libc++_shared.so")
+        from(stlFile) {
+            into abi
+        }
+    }
+}
+
+// bootstrap-native/<abi>/ = CPython extension modules from the target zip's lib-dynload/ plus
+// the java/chaquopy.so Cython module built above.
+tasks.register("prepareChaquopyBootstrapNative", Sync) {
+    def outputDir = file("$buildDir/generated/chaquopyBootstrapNative")
+    inputs.files(chaquopyTargetJniConfig)
+    outputs.dir(outputDir)
+    into(outputDir)
+    from(chaquopyTargetJniConfig.collect { zipTree(it) }) {
+        include('lib-dynload/**')
+        eachFile { fcd ->
+            def segs = fcd.relativePath.segments
+            if (segs.length >= 2 && segs[0] == 'lib-dynload') {
+                fcd.relativePath = new RelativePath(true, 'chaquopy', 'bootstrap-native', *segs[1..-1])
+            } else {
+                fcd.exclude()
+            }
+        }
+        includeEmptyDirs = false
+    }
+    chaquopyAbis.each { abi ->
+        from(file("$buildDir/chaquopy/lib/${abi}/chaquopy.so")) {
+            into "chaquopy/bootstrap-native/${abi}/java"
+        }
+    }
+    dependsOn(chaquopyAbis.collect { "compileChaquopy_${it}" })
+}
+
+// stdlib/app imy assets are rebuilt from the upstream maven artifacts at build time (the
+// stdlib-pyc container and the target zip's lib-dynload); verified content-identical to the
+// previously vendored exteraGram blobs.
+def chaquopyStdlibAbiModules = [
+    '_asyncio.cpython-311.so', '_bisect.cpython-311.so', '_blake2.cpython-311.so',
+    '_codecs_cn.cpython-311.so', '_codecs_hk.cpython-311.so', '_codecs_iso2022.cpython-311.so',
+    '_codecs_jp.cpython-311.so', '_codecs_kr.cpython-311.so', '_codecs_tw.cpython-311.so',
+    '_contextvars.cpython-311.so', '_csv.cpython-311.so', '_decimal.cpython-311.so',
+    '_elementtree.cpython-311.so', '_hashlib.cpython-311.so', '_heapq.cpython-311.so',
+    '_json.cpython-311.so', '_lsprof.cpython-311.so', '_md5.cpython-311.so',
+    '_multibytecodec.cpython-311.so', '_multiprocessing.cpython-311.so', '_opcode.cpython-311.so',
+    '_pickle.cpython-311.so', '_posixsubprocess.cpython-311.so', '_queue.cpython-311.so',
+    '_sha1.cpython-311.so', '_sha256.cpython-311.so', '_sha3.cpython-311.so',
+    '_socket.cpython-311.so', '_sqlite3.cpython-311.so', '_ssl.cpython-311.so',
+    '_statistics.cpython-311.so', '_typing.cpython-311.so', '_xxsubinterpreters.cpython-311.so',
+    '_xxtestfuzz.cpython-311.so', '_zoneinfo.cpython-311.so', 'array.cpython-311.so',
+    'audioop.cpython-311.so', 'cmath.cpython-311.so', 'fcntl.cpython-311.so',
+    'ossaudiodev.cpython-311.so', 'pyexpat.cpython-311.so', 'resource.cpython-311.so',
+    'select.cpython-311.so', 'syslog.cpython-311.so', 'termios.cpython-311.so',
+    'unicodedata.cpython-311.so', 'xxlimited.cpython-311.so', 'xxlimited_35.cpython-311.so',
+]
+
+tasks.register("stageChaquopyStdlibCommon", Copy) {
+    from(chaquopyStdlibPycConfig) { rename { 'stdlib-common.imy' } }
+    into("$buildDir/generated/chaquopyStdlib/chaquopy")
+}
+
+// Freeze bootstrap.imy + cacert.pem from repo python sources + the upstream gradle plugin jar.
+tasks.register("stageChaquopyBootstrap", ChaquopyFreezeBootstrap) {
+    pluginJar.set(layout.file(chaquopyGradlePluginConfig.elements.map { it.iterator().next().getAsFile() }))
+    bootstrapDir.fileValue(file("jni/chaquopy/bootstrap"))
+    outDir.set(layout.buildDirectory.dir("generated/chaquopyBootstrap"))
+}
+
+tasks.register("stageChaquopyAppImy") {
+    def appImy = file("$buildDir/generated/chaquopyStdlib/chaquopy/app.imy")
+    outputs.file(appImy)
+    doLast {
+        appImy.parentFile.mkdirs()
+        new java.util.zip.ZipOutputStream(new FileOutputStream(appImy)).close()
+    }
+}
+
+chaquopyAbis.each { abi ->
+    tasks.register("stageChaquopyStdlibAbi_${abi}", ChaquopyFreezeStdlibAbi) {
+        def abiZip = chaquopyTargetJniConfig.filter { it.name.endsWith("-${abi}.zip") }.elements
+        targetZip.set(layout.file(abiZip.map { files -> files.iterator().next().getAsFile() }))
+        moduleNames.set(chaquopyStdlibAbiModules)
+        outFile.set(layout.buildDirectory.file("generated/chaquopyStdlib/chaquopy/stdlib-${abi}.imy"))
+    }
+}
+
+// build.json hashes gate asset re-extraction on app update; regenerate them for each build.
+tasks.register("generateChaquopyBuildJson", ChaquopyBuildJson) {
+    dependsOn('prepareChaquopyBootstrapNative', 'stageChaquopyStdlibCommon', 'stageChaquopyAppImy',
+              'stageChaquopyBootstrap',
+              *chaquopyAbis.collect { "stageChaquopyStdlibAbi_${it}" })
+    assetDirs.from(
+        file("src/plugin/assets/chaquopy"),
+        file("$buildDir/generated/chaquopyBootstrapNative/chaquopy"),
+        file("$buildDir/generated/chaquopyBootstrap/chaquopy"),
+        file("$buildDir/generated/chaquopyStdlib/chaquopy"))
+    outFile.set(layout.buildDirectory.file('generated/chaquopyBuildJson/chaquopy/build.json'))
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        boolean isPluginFlavor = variant.name.startsWith('plugin')
+        if (isPluginFlavor) {
+            // AGP 9 has no per-variant preBuild tasks; wire to the merge tasks instead.
+            tasks.matching {
+                it.name.startsWith("merge${variant.name.capitalize()}") &&
+                        (it.name.endsWith('JniLibFolders') || it.name.endsWith('Assets'))
+            }.configureEach {
+                dependsOn('prepareChaquopyJniLibs', 'prepareChaquopyBootstrapNative',
+                          'stageChaquopyStdlibCommon', 'stageChaquopyAppImy', 'stageChaquopyBootstrap',
+                          *chaquopyAbis.collect { "stageChaquopyStdlibAbi_${it}" },
+                          'generateChaquopyBuildJson')
+            }
+        }
+    }
+}
 
 def getProps(String propName) {
     def propsFile = rootProject.file('local.properties')
