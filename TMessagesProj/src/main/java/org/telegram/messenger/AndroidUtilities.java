@@ -5567,6 +5567,9 @@ public class AndroidUtilities {
 
     public static boolean shouldShowUrlInAlert(String url) {
         try {
+            if (JustgramConfig.confirmInternalLinks && Browser.isInternalUrl(url, null)) {
+                return true;
+            }
             Uri uri = Uri.parse(url);
             url = uri.getHost();
             return checkHostForPunycode(url);

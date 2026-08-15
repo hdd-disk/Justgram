@@ -141,6 +141,8 @@
     <string name="DisableNumberRounding">Disable number rounding</string>
     <string name="DisableNumberRoundingInfo">Show full numbers instead of abbreviated ones (for example, 1234 instead of 1K).</string>
     <string name="ShowSecondsInMessageTime">Show seconds in message time</string>
+    <string name="ConfirmInternalLinks">Confirm Telegram links</string>
+    <string name="ConfirmInternalLinksAbout">Ask for confirmation before opening t.me and tg:// links, showing the address first. Useful against links that quietly join a channel or open a bot.</string>
 
     <string name="XrayVersion">Xray Version</string>
     <string name="XrayEnable">Enable Xray</string>
