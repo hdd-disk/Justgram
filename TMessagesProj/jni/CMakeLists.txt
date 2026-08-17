@@ -164,6 +164,7 @@ add_library(tgrust STATIC IMPORTED)
 set_target_properties(tgrust PROPERTIES
         IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libtgrust.a)
 target_link_libraries(tgnet
+        ssl
         crypto
         tgrust)
 
