@@ -182,6 +182,20 @@ android {
 
     defaultConfig.versionCode = Integer.parseInt(APP_VERSION_CODE)
 
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            outputFileName = "Justgram_${variant.flavorName}.apk"
+            output.versionCodeOverride = defaultConfig.versionCode * 10 + variant.productFlavors.get(0).abiVersionCode
+        }
+    }
+
+    variantFilter { variant ->
+        def names = variant.flavors*.name
+        if (variant.buildType.name != "release" && !names.contains("afat")) {
+            setIgnore(true)
+        }
+    }
+
     defaultConfig {
         minSdk 23
         targetSdk 36
@@ -213,5 +227,5 @@ android {
 
 // Version code digit by flavor and the variant filter are in TelegramBuildAppPlugin.
 telegramApp {
-    apkName = "Justgram.apk"
+    // apkName = "Justgram.apk"
 }
