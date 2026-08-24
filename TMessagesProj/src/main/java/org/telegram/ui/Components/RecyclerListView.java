@@ -77,6 +77,7 @@ import org.telegram.ui.Cells.ChatActionCell;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.Cells.CollapseTextCell;
 import org.telegram.ui.Cells.GraySectionCell;
+import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.ShadowSectionCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
@@ -95,6 +96,8 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+
+import org.justgram.messenger.JustgramConfig;
 
 @SuppressWarnings("JavaReflectionMemberAccess")
 public class RecyclerListView extends RecyclerView implements IBlur3Capture {
@@ -3535,7 +3538,8 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         final Utilities.CallbackReturn<View, Boolean> isSectionView =
                 view -> !(view instanceof TextInfoPrivacyCell || view instanceof ShadowSectionCell ||
                         view instanceof FiltersSetupActivity.HintInnerCell || view instanceof GraySectionCell ||
-                        view instanceof CollapseTextCell) && !Objects.equals(view.getTag(), TAG_NOT_SECTION);
+                        view instanceof CollapseTextCell ||
+                        (JustgramConfig.sectionsSeparatedHeaders && view instanceof HeaderCell)) && !Objects.equals(view.getTag(), TAG_NOT_SECTION);
         final Pair<Utilities.CallbackReturn<View, Boolean>, Utilities.CallbackReturn<Integer, Boolean>> callbacks =
                 cachedIsViewTypeShadow(this, isSectionView);
         setSections(callbacks.first, callbacks.second, padding, roundRadius, topPadding);
