@@ -47,6 +47,7 @@ configurations.all {
 dependencies {
     testImplementation 'junit:junit:4.13.2'
     implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.core:core:1.16.0'
     implementation 'androidx.media:media:1.7.0'
     // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
