@@ -588,7 +588,7 @@ public class EditTextEmoji extends FrameLayout implements NotificationCenter.Not
         }
     }
 
-    private boolean allowEmojisForNonPremium;
+    private boolean allowEmojisForNonPremium = true;
     public void allowEmojisForNonPremium(boolean allow) {
         allowEmojisForNonPremium = allow;
     }
@@ -854,7 +854,7 @@ public class EditTextEmoji extends FrameLayout implements NotificationCenter.Not
                 }
             }
 
-            FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) currentView.getLayoutParams();
+            LayoutParams layoutParams = (LayoutParams) currentView.getLayoutParams();
             layoutParams.height = currentHeight;
             currentView.setLayoutParams(layoutParams);
             // a host shows the panel in place of the keyboard on every screen
