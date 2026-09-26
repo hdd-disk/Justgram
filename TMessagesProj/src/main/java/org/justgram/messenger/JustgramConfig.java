@@ -22,6 +22,14 @@ public class JustgramConfig {
 
     public static boolean altSoundIn = false;
 
+    public static boolean xrayRandomPort = false;
+    public static int xrayLocalPort = 25565;
+    public static String xrayProfilesJson = "[]";
+    public static String xraySubscriptionsJson = "[]";
+    public static String xrayActiveProfileId = null;
+
+    public static boolean useChatAttachMediaMenu = false;
+
     static {
         loadConfig();
     }
@@ -41,6 +49,14 @@ public class JustgramConfig {
             adaptiveChatTitle = preferences.getBoolean("adaptiveChatTitle", true);
             hideCallButton = preferences.getBoolean("hideCallButton", false);
             altSoundIn = preferences.getBoolean("altSoundIn", false);
+            useChatAttachMediaMenu = preferences.getBoolean("useChatAttachMediaMenu", false);
+
+            xrayRandomPort = preferences.getBoolean("xrayRandomPort", false);
+            xrayLocalPort = preferences.getInt("xrayLocalPort", 25565);
+            xrayProfilesJson = preferences.getString("xrayProfilesJson", "[]");
+            xraySubscriptionsJson = preferences.getString("xraySubscriptionsJson", "[]");
+            xrayActiveProfileId = preferences.getString("xrayActiveProfileId", null);
+
             loaded = true;
         }
     }
@@ -60,6 +76,14 @@ public class JustgramConfig {
             editor.putBoolean("adaptiveChatTitle", adaptiveChatTitle);
             editor.putBoolean("hideCallButton", hideCallButton);
             editor.putBoolean("altSoundIn", altSoundIn);
+            editor.putBoolean("useChatAttachMediaMenu", useChatAttachMediaMenu);
+
+            editor.putBoolean("xrayRandomPort", xrayRandomPort);
+            editor.putInt("xrayLocalPort", xrayLocalPort);
+            editor.putString("xrayProfilesJson", xrayProfilesJson);
+            editor.putString("xraySubscriptionsJson", xraySubscriptionsJson);
+            editor.putString("xrayActiveProfileId", xrayActiveProfileId);
+
             editor.apply();
         }
     }

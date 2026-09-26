@@ -32,6 +32,13 @@ if (!jlatexmathDir.exists()) {
         workingDir rootDir
         commandLine 'git', 'submodule', 'update', '--init', 'TMessagesProj_Modules/jlatexmath'
     }.result.get()
+def xrayGoMod = file('TMessagesProj/lib/AndroidLibXrayLite/go.mod')
+if (!xrayGoMod.exists()) {
+    providers.exec {
+        workingDir rootDir
+        commandLine 'git', 'submodule', 'update', '--init', '--recursive', 'TMessagesProj/lib/AndroidLibXrayLite'
+    }.result.get()
+}
 }
 include ':TMessagesProj_Modules:jlatexmath'
 project(':TMessagesProj_Modules:jlatexmath').projectDir = jlatexmathDir
