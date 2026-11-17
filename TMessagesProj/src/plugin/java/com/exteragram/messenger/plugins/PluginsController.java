@@ -23,7 +23,7 @@ import com.exteragram.messenger.plugins.utils.PluginsWatchdog;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
-import org.telegram.messenger.DispatchQueue;
+import org.telegram.messenger.DispatchQueue2;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
@@ -597,7 +597,7 @@ public class PluginsController implements PluginsHooks {
         if (Utilities.pluginsQueue == null || !Utilities.pluginsQueue.isAlive()) {
             synchronized (PluginsController.class) {
                 if (Utilities.pluginsQueue == null || !Utilities.pluginsQueue.isAlive()) {
-                    Utilities.pluginsQueue = new DispatchQueue("pluginsQueue");
+                    Utilities.pluginsQueue = new DispatchQueue2("pluginsQueue");
                 }
             }
         }
@@ -616,7 +616,7 @@ public class PluginsController implements PluginsHooks {
         applyArtOpts();
         watchdog.start();
         if (Utilities.pluginsQueue == null || !Utilities.pluginsQueue.isAlive()) {
-            Utilities.pluginsQueue = new DispatchQueue("pluginsQueue");
+            Utilities.pluginsQueue = new DispatchQueue2("pluginsQueue");
         }
         if (preferences == null && ApplicationLoader.applicationContext != null) {
             preferences = ApplicationLoader.applicationContext.getSharedPreferences("plugin_settings", 0);
