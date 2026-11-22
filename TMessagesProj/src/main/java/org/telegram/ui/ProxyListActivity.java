@@ -927,8 +927,6 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                     TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
                     if (position == webSocketInfoRow) {
                         cell.setText(getString(R.string.WebSocketTransportInfo));
-                    } else if (position == callsDetailRow) {
-                        cell.setText(getString(R.string.UseProxyForCallsInfo));
                     } else if (position == rotationTimeoutInfoRow) {
                         cell.setText(getString(R.string.ProxyRotationTimeoutInfo));
                     }
