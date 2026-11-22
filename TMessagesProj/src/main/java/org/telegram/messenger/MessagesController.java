@@ -16090,8 +16090,9 @@ public class MessagesController extends BaseController implements NotificationCe
                 // Like getDifference, remap local IDs before processing accompanying messages.
                 // Otherwise pts sorting delivers updateNewMessage first, and the later ID
                 // notification removes the local row instead of updating it in place.
+                final TLRPC.Updates finalUpdates = updates;
                 getMessagesStorage().getStorageQueue().postRunnable(() ->
-                        Utilities.stageQueue.postRunnable(() -> processUpdates(updates, fromQueue)));
+                        Utilities.stageQueue.postRunnable(() -> processUpdates(finalUpdates, fromQueue)));
                 return;
             }
         }
