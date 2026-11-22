@@ -12,6 +12,8 @@ import org.telegram.messenger.PushListenerController;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
+
+import static org.telegram.messenger.PushListenerController.PUSH_TYPE_FIREBASE;
 import org.unifiedpush.android.connector.UnifiedPush;
 
 import java.util.List;
