@@ -12,8 +12,6 @@ import android.util.SparseIntArray;
 import androidx.annotation.RequiresApi;
 import androidx.core.graphics.ColorUtils;
 
-import android.util.Log;
-
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.ui.ActionBar.OKLCH;
 import org.telegram.ui.ActionBar.Theme;
