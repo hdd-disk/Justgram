@@ -1515,8 +1515,6 @@
     <string name="TextCopied">Text copied to clipboard</string>
     <string name="ExactTextCopied">"%s" copied to clipboard</string>
     <string name="AccountId">Account ID</string>
-    <string name="UseProxyForCalls">Use Proxy for Calls</string>
-    <string name="UseProxyForCallsInfo">When enabled, all calls will go through the selected proxy server.</string>
     <string name="ShowAccountId">Show Account ID</string>
     <string name="CodeCopied">Code copied to clipboard</string>
     <string name="HoldToAudioOnly">Hold to record audio.</string>
