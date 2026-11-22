@@ -725,6 +725,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     private int linkedCommunityRow;
     private int linkedCommunityDividerRow;
+    private int accountIdRow;
 
     private int botPermissionsHeader;
     @Keep
@@ -9095,8 +9096,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 setMediaCounterText(formatPluralStringComma("ProfilePollsCount", mediaCount[MediaDataController.MEDIA_POLL]));
             }
         }
-            }
-        }
     }
     private boolean isStarRatingVisible1;
 
@@ -14571,7 +14570,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         }
                         detailCell.setTextAndValue(text, alsoUsernamesString(username, usernames, value), infoEndRowEmpty == -1 && (isTopic || bizHoursRow != -1 || bizLocationRow != -1) && birthdayRow < 0);
                     } else if (position == accountIdRow) {
-                        detailCell.setTextAndValue(String.valueOf(userId != 0 ? userId : -chatId), getString("AccountId", R.string.AccountId), position != infoEndRow && position != membersSectionRow - 1);
+                        detailCell.setTextAndValue(String.valueOf(userId != 0 ? userId : -chatId), getString(R.string.AccountId), position != infoEndRow && position != membersSectionRow - 1);
                     } else if (position == locationRow) {
                         if (chatInfo != null && chatInfo.location instanceof TLRPC.TL_channelLocation) {
                             TLRPC.TL_channelLocation location = (TLRPC.TL_channelLocation) chatInfo.location;
