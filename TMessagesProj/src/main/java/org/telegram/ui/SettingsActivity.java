@@ -2044,7 +2044,6 @@ public void openDebugMenu() {
         }
     }
 
->>>>>>> cc7ba8b3a (feat: port exteraGram drawer)
     // avatar image updater
 
     int avatarUploadingRequest = -1;
