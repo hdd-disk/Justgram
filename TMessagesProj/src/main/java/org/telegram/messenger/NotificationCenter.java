@@ -12,6 +12,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.os.SystemClock;
+import android.util.Log;
 import android.util.SparseArray;
 import android.view.View;
 
@@ -321,8 +322,6 @@ public class NotificationCenter {
     public static final int profileMusicUpdated = totalEvents++;
     public static final int updatedChatRanks = totalEvents++;
     public static final int joinedGroup = totalEvents++;
-    public static final int loadedAiComposeTones = totalEvents++;
-    public static final int updatedChatbot = totalEvents++;
     public static final int walletUpdate = totalEvents++;
     public static final int walletTransactionsUpdate = totalEvents++;
     public static final int walletStakingUpdate = totalEvents++;
