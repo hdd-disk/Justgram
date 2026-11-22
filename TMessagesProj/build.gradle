@@ -203,7 +203,6 @@ android {
     sourceSets.plugin.assets.srcDirs += "$buildDir/generated/chaquopyBootstrap"
     // Generated build.json carries the hashes of the assets packaged in this build.
     sourceSets.plugin.assets.srcDirs += "$buildDir/generated/chaquopyBuildJson"
-
     externalNativeBuild {
         cmake {
             path 'jni/CMakeLists.txt'
@@ -222,8 +221,8 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
 
         coreLibraryDesugaringEnabled true
     }
