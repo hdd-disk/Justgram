@@ -34,6 +34,8 @@ import androidx.annotation.RawRes;
 import androidx.annotation.UiThread;
 import androidx.annotation.WorkerThread;
 
+import me.vkryl.core.reference.ReferenceList;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.DispatchQueue;
@@ -1330,6 +1332,7 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
         public @RawRes int resId;
         File file;
         String json;
+        String name;
     }
 
     public final void setAllowDrawFramesWhileCacheGenerating(boolean allow) {
