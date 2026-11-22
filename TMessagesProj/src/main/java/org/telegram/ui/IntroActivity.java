@@ -107,6 +107,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
     private FrameLayout frameContainerView;
 
     private RLottieDrawable darkThemeDrawable;
+    private Drawable logoDrawable;
 
     private int lastPage = 0;
     private boolean justCreated = false;
