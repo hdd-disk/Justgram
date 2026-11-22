@@ -102,9 +102,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
     private AnimatorSet visibilityAnimator;
     private ValueAnimator zoomResetAnimator;
     private ValueAnimator cameraFlipAnimator;
-    private TLottieDrawable switchCameraDrawable;
-    private TLottieDrawable flashOnDrawable;
-    private TLottieDrawable flashOffDrawable;
+    private RLottieDrawable switchCameraDrawable;
+    private RLottieDrawable flashOnDrawable;
+    private RLottieDrawable flashOffDrawable;
     private boolean startedNotificationSent;
     private boolean resumeNotificationPending;
     private boolean stopNotificationSent;
@@ -259,9 +259,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         flashButton.setOnClickListener(view -> toggleFlash());
 
         buttonIconSize = dp(isNewDesign ? 24 : 28);
-        switchCameraDrawable = new TLottieDrawable(
+        switchCameraDrawable = new RLottieDrawable(
                 R.raw.roundcamera_flip,
-                "roundcamera_flip",
                 buttonIconSize,
                 buttonIconSize
         );
@@ -1014,9 +1013,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         boolean enabled = stateInfo != null && stateInfo.isFlashEnabled();
         if (enabled) {
             if (flashOffDrawable == null) {
-                flashOffDrawable = new TLottieDrawable(
+                flashOffDrawable = new RLottieDrawable(
                         R.raw.roundcamera_flash_off,
-                        "roundcamera_flash_off",
                         buttonIconSize,
                         buttonIconSize
                 );
@@ -1025,9 +1023,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
             flashButton.setImageDrawable(flashOffDrawable);
         } else {
             if (flashOnDrawable == null) {
-                flashOnDrawable = new TLottieDrawable(
+                flashOnDrawable = new RLottieDrawable(
                         R.raw.roundcamera_flash_on,
-                        "roundcamera_flash_on",
                         buttonIconSize,
                         buttonIconSize
                 );

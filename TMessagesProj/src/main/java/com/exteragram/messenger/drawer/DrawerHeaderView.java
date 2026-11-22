@@ -35,8 +35,8 @@ import org.telegram.ui.Components.BackupImageView;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.Premium.PremiumGradient;
-import org.telegram.ui.Components.TLottieDrawable;
-import org.telegram.ui.Components.TLottieImageView;
+import org.telegram.ui.Components.RLottieDrawable;
+import org.telegram.ui.Components.RLottieImageView;
 import org.telegram.ui.Components.ScaleStateListAnimator;
 import org.telegram.ui.DialogsActivity;
 
@@ -61,9 +61,9 @@ public class DrawerHeaderView extends FrameLayout {
     private final ImageView proxyIcon;
     private final AnimatedTextView proxyTextView;
     private final SimpleTextView subtitleView;
-    private final TLottieDrawable sunDrawable;
+    private final RLottieDrawable sunDrawable;
     private final FrameLayout themeToggleBg;
-    private final TLottieImageView themeToggleView;
+    private final RLottieImageView themeToggleView;
     private static final int COLOR_KEY_TEXT = Theme.key_windowBackgroundWhiteBlackText;
     private static final int COLOR_KEY_SUBTITLE = Theme.key_windowBackgroundWhiteGrayText2;
     private static final int COLOR_KEY_ICON = Theme.key_windowBackgroundWhiteGrayIcon;
@@ -85,10 +85,10 @@ public class DrawerHeaderView extends FrameLayout {
         frameLayout.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(18.0f), getThemeToggleBackgroundColor()));
         addView(frameLayout, LayoutHelper.createFrame(36, 36.0f, 53, 0.0f, 16.0f, 16.0f, 0.0f));
         int i = R.raw.sun;
-        TLottieDrawable tLottieDrawable = new TLottieDrawable(i, String.valueOf(i), AndroidUtilities.dp(24.0f), AndroidUtilities.dp(24.0f), true, null);
+        RLottieDrawable tLottieDrawable = new RLottieDrawable(i, AndroidUtilities.dp(24.0f), AndroidUtilities.dp(24.0f), true, null);
         this.sunDrawable = tLottieDrawable;
         tLottieDrawable.setPlayInDirectionOfCustomEndFrame(true);
-        TLottieImageView tLottieImageView = new TLottieImageView(context);
+        RLottieImageView tLottieImageView = new RLottieImageView(context);
         this.themeToggleView = tLottieImageView;
         tLottieImageView.setAnimation(tLottieDrawable);
         ImageView.ScaleType scaleType = ImageView.ScaleType.CENTER;
@@ -244,7 +244,7 @@ public class DrawerHeaderView extends FrameLayout {
         return this.nameView;
     }
 
-    public TLottieImageView getThemeToggleView() {
+    public RLottieImageView getThemeToggleView() {
         return this.themeToggleView;
     }
 
@@ -423,14 +423,14 @@ public class DrawerHeaderView extends FrameLayout {
     }
 
     private void updateThemeToggleColors() {
-        TLottieDrawable tLottieDrawable = this.sunDrawable;
+        RLottieDrawable tLottieDrawable = this.sunDrawable;
         int i = COLOR_KEY_ICON;
         applyThemeToggleColors(tLottieDrawable, Theme.getColor(i));
         this.themeToggleView.setColorFilter(createColorFilter(i));
         this.themeToggleView.invalidate();
     }
 
-    private void applyThemeToggleColors(TLottieDrawable tLottieDrawable, int i) {
+    private void applyThemeToggleColors(RLottieDrawable tLottieDrawable, int i) {
         tLottieDrawable.setColorFilter(new PorterDuffColorFilter(i, PorterDuff.Mode.SRC_IN));
         tLottieDrawable.beginApplyLayerColors();
         tLottieDrawable.setLayerColor("Sunny.**", i);

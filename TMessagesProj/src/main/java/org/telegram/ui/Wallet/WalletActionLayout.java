@@ -58,7 +58,7 @@ import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.ButtonBounce;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LoadingDrawable;
-import org.telegram.ui.Components.TLottieDrawable;
+import org.telegram.ui.Components.RLottieDrawable;
 import org.telegram.ui.Components.Premium.GLIcon.WalletDiamondTextureView;
 import org.telegram.ui.Components.Text;
 import org.telegram.ui.Components.TextStyleSpan;
@@ -82,7 +82,7 @@ public class WalletActionLayout {
     private final Drawable cardDrawable;
     private final Path cardClip = new Path();
     private final WalletCardMotion cardMotion;
-    private final TLottieDrawable gramDrawable;
+    private final RLottieDrawable gramDrawable;
     private WalletDiamondTextureView diamondSurface;
     private boolean surfaceEnabled, surfaceFailed;
     private float surfaceOriginX, surfaceOriginY;
@@ -177,7 +177,7 @@ public class WalletActionLayout {
         this.resourcesProvider = resourcesProvider;
         cardDrawable = parentView.getResources().getDrawable(R.drawable.wallet_action_card_gradient).mutate();
         cardMotion = WalletCardMotion.get(parentView.getContext());
-        gramDrawable = new TLottieDrawable(R.raw.wallet_diamond_white, dp(42), dp(42), false, null);
+        gramDrawable = new RLottieDrawable(R.raw.wallet_diamond_white, dp(42), dp(42), false, null);
         gramDrawable.setMasterParent(parentView);
         gramDrawable.setAutoRepeat(0);
         parentView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
