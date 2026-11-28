@@ -8994,6 +8994,9 @@ public class MessagesController extends BaseController implements NotificationCe
     private long lastCheckPromoInfoTime;
 
     private void checkPromoInfoInternal(boolean reset) {
+        if (JustgramConfig.disableAds) {
+            return;
+        }
         if (reset && checkingPromoInfo) {
             checkingPromoInfo = false;
         }
@@ -19941,6 +19944,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public SponsoredMessagesInfo getSponsoredMessages(long dialogId) {
+        if (JustgramConfig.disableAds) {
+            return null;
+        }
         SponsoredMessagesInfo info = sponsoredMessages.get(dialogId);
         if (info != null && (info.loading || Math.abs(SystemClock.elapsedRealtime() - info.loadTime) <= 5 * 60 * 1000)) {
             return info;
@@ -22740,6 +22746,10 @@ public class MessagesController extends BaseController implements NotificationCe
             req.enabled = false;
             getConnectionsManager().sendRequest(req, null);
         }
+    }
+
+    public void clearSponsoredMessages() {
+        sponsoredMessages.clear();
     }
 
     public boolean isSponsoredDisabled() {

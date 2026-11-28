@@ -4,7 +4,25 @@
 
     <string name="JustgramSettingsGeneral">Основные</string>
     <string name="JustgramSettingsAppearance">Внешний вид</string>
+    <string name="JustgramSettingsIrritants">Раздражители</string>
     <string name="JustgramSettingsXray">Xray</string>
+
+    <string name="HideAskQuestion">Скрыть «Задать вопрос»</string>
+    <string name="HideTelegramFaq">Скрыть «Вопросы о Telegram»</string>
+    <string name="HideTelegramFeatures">Скрыть «Возможности Telegram»</string>
+    <string name="HidePrivacyPolicy">Скрыть «Политика конфиденциальности»</string>
+    <string name="HidePremiumSettings">Скрыть «Premium» в настройках</string>
+    <string name="HideStarsSettings">Скрыть «Звёзды Telegram» в настройках</string>
+    <string name="HideGramSettings">Скрыть «Заработанные GRAM» в настройках</string>
+    <string name="HideBusinessSettings">Скрыть «Telegram для бизнеса» в настройках</string>
+    <string name="HideGiftSettings">Скрыть «Отправить подарок» в настройках</string>
+    <string name="HideInputGift">Скрыть кнопку подарка в строке ввода</string>
+    <string name="HidePremiumReactions">Скрыть премиум-реакции без Premium</string>
+    <string name="HideRecommendedStickers">Скрыть рекомендуемые стикер-паки</string>
+    <string name="HideRecommendedEmoji">Скрыть рекомендуемые эмодзи-паки</string>
+    <string name="HideChannelGift">Скрыть кнопку подарка в каналах</string>
+    <string name="HideProfileGift">Скрыть кнопку подарка в профиле</string>
+    <string name="DisableAiEdit">Отключить ИИ-редактор сообщений</string>
 
     <string name="JustgramSettingsAbout">О проекте</string>
 

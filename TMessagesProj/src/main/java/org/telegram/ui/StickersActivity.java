@@ -41,6 +41,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.ListUpdateCallback;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.justgram.messenger.JustgramConfig;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.DocumentObject;
@@ -356,8 +357,10 @@ public class StickersActivity extends BaseFragment implements NotificationCenter
         final int emojiCount    = mediaDataController.getStickerSets(TYPE_EMOJIPACKS).size();
 
         if (currentType == TYPE_IMAGE) {
-            featuredRow = items.size();
-            items.add(UItem.asButton(ID_FEATURED, R.drawable.msg2_trending, getString(R.string.FeaturedStickers), featuredCount > 0 ? formatNumber(featuredCount, ',') : ""));
+            if (!JustgramConfig.hideRecommendedStickers) {
+                featuredRow = items.size();
+                items.add(UItem.asButton(ID_FEATURED, R.drawable.msg2_trending, getString(R.string.FeaturedStickers), featuredCount > 0 ? formatNumber(featuredCount, ',') : ""));
+            }
             if (archivedCount > 0) {
                 archivedRow = items.size();
                 if (currentType == TYPE_IMAGE) {
@@ -432,7 +435,7 @@ public class StickersActivity extends BaseFragment implements NotificationCenter
             featured = new ArrayList<>(featured.subList(0, 3));
             truncatedFeaturedStickers = true;
         }
-        if (currentType == TYPE_EMOJIPACKS && !featured.isEmpty()) {
+        if (currentType == TYPE_EMOJIPACKS && !JustgramConfig.hideRecommendedEmoji && !featured.isEmpty()) {
             if (sets.size() > 0) {
                 items.add(UItem.asShadow(null));
             }

@@ -36,9 +36,10 @@ public class JustgramSettingsActivity extends BaseFragment {
 
     private final static int ID_GENERAL = 1;
     private final static int ID_APPEARANCE = 2;
-    private final static int ID_PLUGINS = 3;
-    private final static int ID_XRAY = 4;
-    private final static int ID_ABOUT = 5;
+    private final static int ID_IRRITANTS = 3;
+    private final static int ID_PLUGINS = 4;
+    private final static int ID_XRAY = 5;
+    private final static int ID_ABOUT = 6;
 
     private UniversalRecyclerView listView;
     private FrameLayout topView;
@@ -100,6 +101,14 @@ public class JustgramSettingsActivity extends BaseFragment {
         return fragmentView;
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (listView != null) {
+            listView.adapter.update(false);
+        }
+    }
+
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         UItem header = UItem.asTopView(getString(R.string.AppName), BuildConfig.BUILD_VERSION_STRING, R.mipmap.ic_launcher);
         header.accent = true;
@@ -108,6 +117,7 @@ public class JustgramSettingsActivity extends BaseFragment {
         adapter.whiteSectionStart();
         items.add(SettingsActivity.SettingCell.Factory.of(ID_GENERAL, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.JustgramSettingsGeneral)));
         items.add(SettingsActivity.SettingCell.Factory.of(ID_APPEARANCE, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_chat, getString(R.string.JustgramSettingsAppearance)));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_IRRITANTS, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_block, getString(R.string.JustgramSettingsIrritants)));
         items.add(SettingsActivity.SettingCell.Factory.of(ID_XRAY, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_data, getString(R.string.JustgramSettingsXray)));
         if (PluginsController.isPluginEngineSupported()) {
             items.add(SettingsActivity.SettingCell.Factory.of(ID_PLUGINS, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.msg_plugins_solar_filled, getString(R.string.Plugins)));
@@ -130,6 +140,9 @@ public class JustgramSettingsActivity extends BaseFragment {
                 break;
             case ID_APPEARANCE:
                 presentFragment(new JustgramAppearanceSettingsActivity());
+                break;
+            case ID_IRRITANTS:
+                presentFragment(new JustgramIrritantsSettingsActivity());
                 break;
             case ID_XRAY:
                 presentFragment(new JustgramXraySettingsActivity());

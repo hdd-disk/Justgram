@@ -20,6 +20,23 @@ public class JustgramConfig {
     public static boolean adaptiveChatTitle = true;
     public static boolean hideCallButton = false;
 
+    public static boolean hideAskQuestion = true;
+    public static boolean hideTelegramFaq = true;
+    public static boolean hideTelegramFeatures = true;
+    public static boolean hidePrivacyPolicy = true;
+    public static boolean hidePremiumSettings = true;
+    public static boolean hideStarsSettings = true;
+    public static boolean hideGramSettings = true;
+    public static boolean hideBusinessSettings = true;
+    public static boolean hideGiftSettings = true;
+    public static boolean hideInputGift = true;
+    public static boolean hidePremiumReactions = true;
+    public static boolean hideRecommendedStickers = true;
+    public static boolean hideRecommendedEmoji = true;
+    public static boolean hideChannelGift = true;
+    public static boolean hideProfileGift = true;
+    public static boolean disableAiEdit = true;
+
     public static boolean altSoundIn = false;
 
     public static boolean xrayRandomPort = false;
@@ -54,6 +71,28 @@ public class JustgramConfig {
             sectionsSeparatedHeaders = preferences.getBoolean("sectionsSeparatedHeaders", true);
             adaptiveChatTitle = preferences.getBoolean("adaptiveChatTitle", true);
             hideCallButton = preferences.getBoolean("hideCallButton", false);
+            final boolean irritantsInitialized = preferences.getBoolean("irritantsInitialized", false);
+            if (irritantsInitialized) {
+                hideAskQuestion = preferences.getBoolean("hideAskQuestion", true);
+                hideTelegramFaq = preferences.getBoolean("hideTelegramFaq", true);
+                hideTelegramFeatures = preferences.getBoolean("hideTelegramFeatures", true);
+                hidePrivacyPolicy = preferences.getBoolean("hidePrivacyPolicy", true);
+                hidePremiumSettings = preferences.getBoolean("hidePremiumSettings", true);
+                hideStarsSettings = preferences.getBoolean("hideStarsSettings", true);
+                hideGramSettings = preferences.getBoolean("hideGramSettings", true);
+                hideBusinessSettings = preferences.getBoolean("hideBusinessSettings", true);
+                hideGiftSettings = preferences.getBoolean("hideGiftSettings", true);
+            } else {
+                hideAskQuestion = hideTelegramFaq = hideTelegramFeatures = hidePrivacyPolicy = true;
+                hidePremiumSettings = hideStarsSettings = hideGramSettings = hideBusinessSettings = hideGiftSettings = true;
+            }
+            hideInputGift = preferences.getBoolean("hideInputGift", true);
+            hidePremiumReactions = preferences.getBoolean("hidePremiumReactions", true);
+            hideRecommendedStickers = preferences.getBoolean("hideRecommendedStickers", true);
+            hideRecommendedEmoji = preferences.getBoolean("hideRecommendedEmoji", true);
+            hideChannelGift = preferences.getBoolean("hideChannelGift", true);
+            hideProfileGift = preferences.getBoolean("hideProfileGift", true);
+            disableAiEdit = preferences.getBoolean("disableAiEdit", true);
             altSoundIn = preferences.getBoolean("altSoundIn", false);
             useChatAttachMediaMenu = preferences.getBoolean("useChatAttachMediaMenu", false);
 
@@ -81,6 +120,23 @@ public class JustgramConfig {
             editor.putBoolean("sectionsSeparatedHeaders", sectionsSeparatedHeaders);
             editor.putBoolean("adaptiveChatTitle", adaptiveChatTitle);
             editor.putBoolean("hideCallButton", hideCallButton);
+            editor.putBoolean("irritantsInitialized", true);
+            editor.putBoolean("hideAskQuestion", hideAskQuestion);
+            editor.putBoolean("hideTelegramFaq", hideTelegramFaq);
+            editor.putBoolean("hideTelegramFeatures", hideTelegramFeatures);
+            editor.putBoolean("hidePrivacyPolicy", hidePrivacyPolicy);
+            editor.putBoolean("hidePremiumSettings", hidePremiumSettings);
+            editor.putBoolean("hideStarsSettings", hideStarsSettings);
+            editor.putBoolean("hideGramSettings", hideGramSettings);
+            editor.putBoolean("hideBusinessSettings", hideBusinessSettings);
+            editor.putBoolean("hideGiftSettings", hideGiftSettings);
+            editor.putBoolean("hideInputGift", hideInputGift);
+            editor.putBoolean("hidePremiumReactions", hidePremiumReactions);
+            editor.putBoolean("hideRecommendedStickers", hideRecommendedStickers);
+            editor.putBoolean("hideRecommendedEmoji", hideRecommendedEmoji);
+            editor.putBoolean("hideChannelGift", hideChannelGift);
+            editor.putBoolean("hideProfileGift", hideProfileGift);
+            editor.putBoolean("disableAiEdit", disableAiEdit);
             editor.putBoolean("altSoundIn", altSoundIn);
             editor.putBoolean("useChatAttachMediaMenu", useChatAttachMediaMenu);
 

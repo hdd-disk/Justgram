@@ -69,6 +69,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import org.telegram.ui.recyclerview.LinearSmoothScrollerCustom;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.justgram.messenger.JustgramConfig;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.AnimationNotificationsLocker;
 import org.telegram.messenger.ApplicationLoader;
@@ -163,6 +164,13 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
     public final static int TYPE_AI_STYLE_ICON = 15;
     public boolean isBottom() {
         return type == TYPE_SET_REPLY_ICON || type == TYPE_EMOJI_STATUS_CHANNEL_TOP || type == TYPE_EMOJI_STATUS_TOP || type == TYPE_AI_STYLE_ICON;
+    }
+
+    private boolean shouldHidePremiumEmojiPacks() {
+        if (!JustgramConfig.hidePremiumReactions || UserConfig.getInstance(currentAccount).isPremium()) {
+            return false;
+        }
+        return type == TYPE_REACTIONS || type == TYPE_EXPANDABLE_REACTIONS || type == TYPE_SET_DEFAULT_REACTION || type == TYPE_CHAT_REACTIONS;
     }
 
     private final int SPAN_COUNT_FOR_EMOJI = 8;
@@ -1758,6 +1766,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
             searching = true;
             searched = false;
             searchedLiftUp = liftUp;
+            final boolean hidePremiumPacks = shouldHidePremiumEmojiPacks();
             if (searchBox != null) {
                 searchBox.showProgress(true);
             }
@@ -1968,6 +1977,9 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                         MediaDataController.getInstance(currentAccount).searchStickers(true, lang_code, query, documents -> {
                             AnimatedEmojiDrawable.getDocumentFetcher(currentAccount).putDocuments(documents);
                             for (TLRPC.Document doc : documents) {
+                                if (hidePremiumPacks && !MessageObject.isFreeEmoji(doc)) {
+                                    continue;
+                                }
                                 documentIds.add(doc.id);
                             }
                             next.run();
@@ -1980,6 +1992,9 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
 
                             for (int i = 0; i < stickerSets.size(); ++i) {
                                 if (stickerSets.get(i).documents == null) {
+                                    continue;
+                                }
+                                if (hidePremiumPacks && MessageObject.isPremiumEmojiPack(stickerSets.get(i))) {
                                     continue;
                                 }
                                 ArrayList<TLRPC.Document> documents = stickerSets.get(i).documents;
@@ -1997,6 +2012,9 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
 
                             ArrayList<TLRPC.StickerSetCovered> featuredStickerSets = MediaDataController.getInstance(currentAccount).getFeaturedEmojiSets();
                             for (int i = 0; i < featuredStickerSets.size(); ++i) {
+                                if (hidePremiumPacks && MessageObject.isPremiumEmojiPack(featuredStickerSets.get(i))) {
+                                    continue;
+                                }
                                 if (featuredStickerSets.get(i) instanceof TLRPC.TL_stickerSetFullCovered &&
                                         ((TLRPC.TL_stickerSetFullCovered) featuredStickerSets.get(i)).keywords != null) {
                                     ArrayList<TLRPC.Document> documents = ((TLRPC.TL_stickerSetFullCovered) featuredStickerSets.get(i)).documents;
@@ -2096,6 +2114,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                             for (int i = 0; i < stickerSets.size(); ++i) {
                                 TLRPC.TL_messages_stickerSet set = stickerSets.get(i);
                                 if (set == null || set.set == null || set.set.title == null || set.documents == null || addedSets.contains(set.set.id)) continue;
+                                if (hidePremiumPacks && MessageObject.isPremiumEmojiPack(set)) continue;
                                 final String title = translitSafe(set.set.title);
                                 if (title.startsWith(q) || title.contains(sq)) {
                                     sets.add(new SetTitleDocument(title));
@@ -2109,6 +2128,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                             for (int i = 0; i < featuredSets.size(); ++i) {
                                 TLRPC.StickerSetCovered set = featuredSets.get(i);
                                 if (set == null || set.set == null || set.set.title == null || addedSets.contains(set.set.id)) continue;
+                                if (hidePremiumPacks && MessageObject.isPremiumEmojiPack(set)) continue;
                                 final String title = translitSafe(set.set.title);
                                 if (title.startsWith(q) || title.contains(sq)) {
                                     ArrayList<TLRPC.Document> documents = null;
@@ -3710,6 +3730,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         }
         ArrayList<TLRPC.TL_messages_stickerSet> installedEmojipacks = frozenEmojiPacks;
         ArrayList<TLRPC.StickerSetCovered> featuredEmojiPacks = new ArrayList<>(mediaDataController.getFeaturedEmojiSets());
+        final boolean hidePremiumPacks = shouldHidePremiumEmojiPacks();
 
         ArrayList<Long> prevRowHashCodes = new ArrayList<>(rowHashCodes);
         totalCount = 0;
@@ -4056,6 +4077,9 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                 if (set == null || set.set == null) {
                     continue;
                 }
+                if (hidePremiumPacks && MessageObject.isPremiumEmojiPack(set)) {
+                    continue;
+                }
                 if ((type == TYPE_SET_REPLY_ICON || type == TYPE_SET_REPLY_ICON_BOTTOM) && !MessageObject.isTextColorSet(set)) {
                     continue;
                 }
@@ -4124,6 +4148,9 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                 }
 
                 if (documents == null) {
+                    continue;
+                }
+                if (hidePremiumPacks && isPremiumPack) {
                     continue;
                 }
 

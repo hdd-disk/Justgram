@@ -4,7 +4,26 @@
 
     <string name="JustgramSettingsGeneral">General</string>
     <string name="JustgramSettingsAppearance">Appearance</string>
+    <string name="JustgramSettingsIrritants">Irritants</string>
     <string name="JustgramSettingsXray">Xray</string>
+
+    <string name="HideAskQuestion">Hide “Ask a Question”</string>
+    <string name="HideTelegramFaq">Hide “Telegram FAQ”</string>
+    <string name="HideTelegramFeatures">Hide “Telegram Features”</string>
+    <string name="HidePrivacyPolicy">Hide “Privacy Policy”</string>
+    <string name="HidePremiumSettings">Hide “Premium” in settings</string>
+    <string name="HideStarsSettings">Hide “Telegram Stars” in settings</string>
+    <string name="HideGramSettings">Hide “Earned GRAM” in settings</string>
+    <string name="HideBusinessSettings">Hide “Telegram Business” in settings</string>
+    <string name="HideGiftSettings">Hide “Send a Gift” in settings</string>
+    <string name="HideInputGift">Hide gift button in the input field</string>
+    <string name="HidePremiumReactions">Hide premium reactions without Premium</string>
+    <string name="HideRecommendedStickers">Hide recommended sticker packs</string>
+    <string name="HideRecommendedEmoji">Hide recommended emoji packs</string>
+    <string name="HideChannelGift">Hide gift button in channels</string>
+    <string name="HideProfileGift">Hide gift button in profiles</string>
+
+    <string name="DisableAiEdit">Disable AI message editor</string>
 
     <string name="JustgramSettingsAbout">About project</string>
 

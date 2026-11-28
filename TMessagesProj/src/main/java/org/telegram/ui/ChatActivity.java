@@ -29335,7 +29335,7 @@ public class ChatActivity extends BaseFragment implements
                             if (isNewsChannel()) setChannelMembershipText(channelMembershipLabel(false), "add_news");
                             else bottomOverlayChatText.setText(LocaleController.getString(ChatObject.isChannelAndNotMegaGroup(currentChat) ? R.string.ChannelJoinNoCaps : R.string.GroupJoinNoCaps));
                             bottomOverlayChatText.setEnabled(true);
-                            showGiftButton = chatInfo != null && chatInfo.stargifts_available;
+                            showGiftButton = !JustgramConfig.hideChannelGift && chatInfo != null && chatInfo.stargifts_available;
                             showSuggestButton = currentChat.broadcast_messages_allowed && currentChat.linked_monoforum_id != 0;
                             accentTextButton = true;
                         }
@@ -29363,7 +29363,7 @@ public class ChatActivity extends BaseFragment implements
                     }
                     showBottomOverlayProgress(false, bottomOverlayProgress.getTag() != null);
                     if (channelMembershipRequest) showBottomOverlayProgress(true, false);
-                    showGiftButton = chatInfo != null && chatInfo.stargifts_available;
+                    showGiftButton = !JustgramConfig.hideChannelGift && chatInfo != null && chatInfo.stargifts_available;
                     showSuggestButton = currentChat.broadcast_messages_allowed && currentChat.linked_monoforum_id != 0;
                 } else if (forumTopic != null && forumTopic.closed) {
                     if (!ChatObject.canManageTopic(currentAccount, currentChat, forumTopic)) {

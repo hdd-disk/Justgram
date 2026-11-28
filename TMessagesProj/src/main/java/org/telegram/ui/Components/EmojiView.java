@@ -90,6 +90,7 @@ import androidx.recyclerview.widget.SimpleItemAnimator;
 import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
+import org.justgram.messenger.JustgramConfig;
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
@@ -5671,7 +5672,7 @@ public class EmojiView extends FrameLayout implements
         if (trendingAdapter != null) {
             trendingAdapter.notifyDataSetChanged();
         }
-        if (!featured.isEmpty() && (featuredStickerSets.isEmpty() || preferences.getLong("featured_hidden", 0) == featured.get(0).set.id)) {
+        if (!JustgramConfig.hideRecommendedStickers && !featured.isEmpty() && (featuredStickerSets.isEmpty() || preferences.getLong("featured_hidden", 0) == featured.get(0).set.id)) {
             final int id = mediaDataController.getUnreadStickerSets().isEmpty() ? 2 : 3;
             final StickerTabView trendingStickersTabView = stickersTab.addStickerIconTab(id, stickerIcons[id]);
             trendingStickersTabView.textView.setText(getString(R.string.FeaturedStickersShort));
@@ -7216,7 +7217,7 @@ public class EmojiView extends FrameLayout implements
                     MediaDataController mediaDataController = MediaDataController.getInstance(currentAccount);
                     SharedPreferences preferences = MessagesController.getEmojiSettings(currentAccount);
                     ArrayList<TLRPC.StickerSetCovered> featured = mediaDataController.getFeaturedStickerSets();
-                    if (!featuredStickerSets.isEmpty() && preferences.getLong("featured_hidden", 0) != featured.get(0).set.id) {
+                    if (!JustgramConfig.hideRecommendedStickers && !featuredStickerSets.isEmpty() && preferences.getLong("featured_hidden", 0) != featured.get(0).set.id) {
                         cache.put(totalItems++, "trend1");
                         cache.put(totalItems++, "trend2");
                         startRow += 2;
@@ -7779,41 +7780,43 @@ public class EmojiView extends FrameLayout implements
                     }
                 }
             }
-            for (int i = 0; i < featuredEmojiSets.size(); ++i) {
-                TLRPC.StickerSetCovered set = featuredEmojiSets.get(i);
-//                if (!isPremium && !MessageObject.isPremiumEmojiPack(set) && mediaDataController.isStickerPackInstalled(set.set.id)) {
-//                    continue;
-//                }
-                EmojiPack pack = new EmojiPack();
-                pack.installed = mediaDataController.isStickerPackInstalled(set.set.id);
-                pack.set = set.set;
-                if (set instanceof TLRPC.TL_stickerSetFullCovered) {
-                    pack.documents = ((TLRPC.TL_stickerSetFullCovered) set).documents;
-                } else if (set instanceof TLRPC.TL_stickerSetNoCovered) {
-                    TLRPC.TL_messages_stickerSet stickerSet = mediaDataController.getStickerSet(MediaDataController.getInputStickerSet(set.set), set.set.hash, true);
-                    if (stickerSet != null) {
-                        pack.documents = stickerSet.documents;
+            if (!JustgramConfig.hideRecommendedEmoji) {
+                for (int i = 0; i < featuredEmojiSets.size(); ++i) {
+                    TLRPC.StickerSetCovered set = featuredEmojiSets.get(i);
+//                    if (!isPremium && !MessageObject.isPremiumEmojiPack(set) && mediaDataController.isStickerPackInstalled(set.set.id)) {
+//                        continue;
+//                    }
+                    EmojiPack pack = new EmojiPack();
+                    pack.installed = mediaDataController.isStickerPackInstalled(set.set.id);
+                    pack.set = set.set;
+                    if (set instanceof TLRPC.TL_stickerSetFullCovered) {
+                        pack.documents = ((TLRPC.TL_stickerSetFullCovered) set).documents;
+                    } else if (set instanceof TLRPC.TL_stickerSetNoCovered) {
+                        TLRPC.TL_messages_stickerSet stickerSet = mediaDataController.getStickerSet(MediaDataController.getInputStickerSet(set.set), set.set.hash, true);
+                        if (stickerSet != null) {
+                            pack.documents = stickerSet.documents;
+                        } else {
+                            pack.needLoadSet = MediaDataController.getInputStickerSet(set.set);
+                        }
                     } else {
-                        pack.needLoadSet = MediaDataController.getInputStickerSet(set.set);
+                        pack.documents = set.covers;
                     }
-                } else {
-                    pack.documents = set.covers;
-                }
-                if (pack.documents == null || pack.documents.isEmpty()) {
-                    continue;
-                }
-                pack.index = index++;
-                boolean premium = false;
-                for (int j = 0; j < pack.documents.size(); ++j) {
-                    if (!MessageObject.isFreeEmoji(pack.documents.get(j))) {
-                        premium = true;
-                        break;
+                    if (pack.documents == null || pack.documents.isEmpty()) {
+                        continue;
                     }
+                    pack.index = index++;
+                    boolean premium = false;
+                    for (int j = 0; j < pack.documents.size(); ++j) {
+                        if (!MessageObject.isFreeEmoji(pack.documents.get(j))) {
+                            premium = true;
+                            break;
+                        }
+                    }
+                    pack.free = !premium;
+                    pack.expanded = expandedEmojiSets.contains(pack.set.id);
+                    pack.featured = true;
+                    emojipacksProcessed.add(pack);
                 }
-                pack.free = !premium;
-                pack.expanded = expandedEmojiSets.contains(pack.set.id);
-                pack.featured = true;
-                emojipacksProcessed.add(pack);
             }
 
             if (emojiTabs != null) {
@@ -7891,7 +7894,7 @@ public class EmojiView extends FrameLayout implements
                 itemCount++;
                 rowHashCodes.add(-1);
             }
-            if (isPremium && allowAnimatedEmoji && featuredEmojiSets.size() > 0 && featuredEmojiSets.get(0).set != null && MessagesController.getEmojiSettings(currentAccount).getLong("emoji_featured_hidden", 0) != featuredEmojiSets.get(0).set.id && needEmojiSearch) {
+            if (!JustgramConfig.hideRecommendedEmoji && isPremium && allowAnimatedEmoji && featuredEmojiSets.size() > 0 && featuredEmojiSets.get(0).set != null && MessagesController.getEmojiSettings(currentAccount).getLong("emoji_featured_hidden", 0) != featuredEmojiSets.get(0).set.id && needEmojiSearch) {
                 trendingHeaderRow = itemCount++;
                 trendingRow = itemCount++;
                 recentlyUsedHeaderRow = itemCount++;

@@ -13,9 +13,7 @@ import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Components.AlertsCreator;
-import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -25,12 +23,11 @@ import java.util.ArrayList;
 
 public class JustgramGeneralSettingsActivity extends BaseFragment {
 
-    private final static int ID_DISABLE_ADS = 1;
-    private final static int ID_SHOW_ACCOUNT_ID = 2;
-    private final static int ID_WS_TRANSPORT = 3;
-    private final static int ID_WS_DOMAIN = 4;
-    private final static int ID_FINGERPRINT = 5;
-    private final static int ID_ALT_SOUND_IN = 6;
+    private final static int ID_SHOW_ACCOUNT_ID = 1;
+    private final static int ID_WS_TRANSPORT = 2;
+    private final static int ID_WS_DOMAIN = 3;
+    private final static int ID_FINGERPRINT = 4;
+    private final static int ID_ALT_SOUND_IN = 5;
 
     private UniversalRecyclerView listView;
 
@@ -63,9 +60,16 @@ public class JustgramGeneralSettingsActivity extends BaseFragment {
         return fragmentView;
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (listView != null) {
+            listView.adapter.update(false);
+        }
+    }
+
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         adapter.whiteSectionStart();
-        items.add(UItem.asCheck(ID_DISABLE_ADS, getString(R.string.DisableAds)).setChecked(JustgramConfig.disableAds));
         items.add(UItem.asCheck(ID_SHOW_ACCOUNT_ID, getString(R.string.ShowAccountId)).setChecked(JustgramConfig.showAccountId));
         adapter.whiteSectionEnd();
 
@@ -91,11 +95,6 @@ public class JustgramGeneralSettingsActivity extends BaseFragment {
 
     private void onClick(UItem item, View view) {
         switch (item.id) {
-            case ID_DISABLE_ADS:
-                JustgramConfig.disableAds = !JustgramConfig.disableAds;
-                JustgramConfig.saveConfig();
-                listView.adapter.update(true);
-                break;
             case ID_SHOW_ACCOUNT_ID:
                 JustgramConfig.showAccountId = !JustgramConfig.showAccountId;
                 JustgramConfig.saveConfig();

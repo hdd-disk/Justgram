@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.justgram.messenger.JustgramConfig;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaDataController;
@@ -373,7 +374,15 @@ public class ReactionsDoubleTapManageActivity extends BaseFragment implements No
     }
 
     private List<TLRPC.TL_availableReaction> getAvailableReactions() {
-        return getMediaDataController().getReactionsList();
+        List<TLRPC.TL_availableReaction> reactions = new ArrayList<>(getMediaDataController().getReactionsList());
+        if (JustgramConfig.hidePremiumReactions && !getUserConfig().isPremium()) {
+            for (int i = 0; i < reactions.size(); i++) {
+                if (reactions.get(i).premium) {
+                    reactions.remove(i--);
+                }
+            }
+        }
+        return reactions;
     }
 
     @Override

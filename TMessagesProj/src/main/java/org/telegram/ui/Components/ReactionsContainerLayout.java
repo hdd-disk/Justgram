@@ -48,6 +48,7 @@ import androidx.core.util.Consumer;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.justgram.messenger.JustgramConfig;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.ChatObject;
@@ -1367,15 +1368,26 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
     }
 
     private void filterReactions(List<ReactionsLayoutInBubble.VisibleReaction> visibleReactions) {
+        final boolean hidePremium = JustgramConfig.hidePremiumReactions
+            && type != TYPE_MESSAGE_EFFECTS
+            && !UserConfig.getInstance(currentAccount).isPremium();
         HashSet<ReactionsLayoutInBubble.VisibleReaction> set = new HashSet<>();
         for (int i = 0; i < visibleReactions.size(); i++) {
-            if (set.contains(visibleReactions.get(i))) {
+            if (set.contains(visibleReactions.get(i)) || hidePremium && isPremiumReaction(visibleReactions.get(i))) {
                 i--;
                 visibleReactions.remove(i);
             } else {
                 set.add(visibleReactions.get(i));
             }
         }
+    }
+
+    private boolean isPremiumReaction(ReactionsLayoutInBubble.VisibleReaction visibleReaction) {
+        if (visibleReaction == null || visibleReaction.emojicon == null) {
+            return false;
+        }
+        TLRPC.TL_availableReaction reaction = MediaDataController.getInstance(currentAccount).getReactionsMap().get(visibleReaction.emojicon);
+        return reaction != null && reaction.premium;
     }
 
     private void fillRecentReactionsList(List<ReactionsLayoutInBubble.VisibleReaction> visibleReactions) {

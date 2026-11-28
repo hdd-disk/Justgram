@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.justgram.messenger.JustgramConfig;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.LocaleController;
@@ -114,7 +115,7 @@ public class ChatReactionsEditActivity extends BaseFragment implements Notificat
 
         FrameLayout ll = new FrameLayout(context);
 
-        availableReactions.addAll(getMediaDataController().getEnabledReactionsList());
+        loadAvailableReactions();
 
         HeaderCell headerCell = new HeaderCell(context);
         headerCell.setText(LocaleController.getString(R.string.AvailableReactions));
@@ -359,13 +360,22 @@ public class ChatReactionsEditActivity extends BaseFragment implements Notificat
         return listView;
     }
 
+    private void loadAvailableReactions() {
+        availableReactions.clear();
+        for (TLRPC.TL_availableReaction reaction : getMediaDataController().getEnabledReactionsList()) {
+            if (JustgramConfig.hidePremiumReactions && !getUserConfig().isPremium() && reaction.premium) {
+                continue;
+            }
+            availableReactions.add(reaction);
+        }
+    }
+
     @SuppressLint("NotifyDataSetChanged")
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
         if (account != currentAccount) return;
         if (id == NotificationCenter.reactionsDidLoad) {
-            availableReactions.clear();
-            availableReactions.addAll(getMediaDataController().getEnabledReactionsList());
+            loadAvailableReactions();
             listAdapter.notifyDataSetChanged();
         } else if (id == NotificationCenter.dialogDeleted) {
             long dialogId = (long) args[0];
