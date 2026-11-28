@@ -49,6 +49,11 @@
 
     <string name="AdaptiveChatTitle">Adaptive chat title</string>
     <string name="HideCallButton">Hide call button in direct messages</string>
+    <string name="ChatListTitle">Chat list title</string>
+    <string name="ChatListTitleCustom">Custom text</string>
+    <string name="ChatListTitleName">Name</string>
+    <string name="ChatListTitleUsername">Username</string>
+    <string name="ChatListTitleChats">Chats</string>
     <string name="KaboomDescription">This action will DESTROY your Justgram data. Continue?</string>
     <string name="AltSoundIn">Desktop-like message sound</string>
 

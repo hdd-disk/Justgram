@@ -19,6 +19,8 @@ public class JustgramConfig {
     public static boolean sectionsSeparatedHeaders = true;
     public static boolean adaptiveChatTitle = true;
     public static boolean hideCallButton = false;
+    public static int chatListTitleMode = 0;
+    public static String chatListTitleCustom = "";
 
     public static boolean hideAskQuestion = true;
     public static boolean hideTelegramFaq = true;
@@ -71,6 +73,8 @@ public class JustgramConfig {
             sectionsSeparatedHeaders = preferences.getBoolean("sectionsSeparatedHeaders", true);
             adaptiveChatTitle = preferences.getBoolean("adaptiveChatTitle", true);
             hideCallButton = preferences.getBoolean("hideCallButton", false);
+            chatListTitleMode = preferences.getInt("chatListTitleMode", 0);
+            chatListTitleCustom = preferences.getString("chatListTitleCustom", "");
             final boolean irritantsInitialized = preferences.getBoolean("irritantsInitialized", false);
             if (irritantsInitialized) {
                 hideAskQuestion = preferences.getBoolean("hideAskQuestion", true);
@@ -120,6 +124,8 @@ public class JustgramConfig {
             editor.putBoolean("sectionsSeparatedHeaders", sectionsSeparatedHeaders);
             editor.putBoolean("adaptiveChatTitle", adaptiveChatTitle);
             editor.putBoolean("hideCallButton", hideCallButton);
+            editor.putInt("chatListTitleMode", chatListTitleMode);
+            editor.putString("chatListTitleCustom", chatListTitleCustom);
             editor.putBoolean("irritantsInitialized", true);
             editor.putBoolean("hideAskQuestion", hideAskQuestion);
             editor.putBoolean("hideTelegramFaq", hideTelegramFaq);

@@ -101,6 +101,8 @@ import org.telegram.ui.recyclerview.LinearSmoothScrollerCustom;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
 
+import org.justgram.messenger.JustgramConfig;
+
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.AnimationNotificationsLocker;
@@ -2916,6 +2918,34 @@ rightFragmentOffset = -lerp(-scrollOffset + (dp(!rightFragmentTransitionIsOpen &
 
     private Drawable premiumStar;
 
+    private CharSequence getChatListTitle() {
+        TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
+        switch (JustgramConfig.chatListTitleMode) {
+            case 1:
+                if (!TextUtils.isEmpty(JustgramConfig.chatListTitleCustom)) {
+                    return JustgramConfig.chatListTitleCustom;
+                }
+                break;
+            case 2:
+                if (user != null) {
+                    return UserObject.getUserName(user);
+                }
+                break;
+            case 3:
+                if (user != null) {
+                    String username = UserObject.getPublicUsername(user);
+                    if (!TextUtils.isEmpty(username)) {
+                        return username;
+                    }
+                    return UserObject.getUserName(user);
+                }
+                break;
+            case 4:
+                return getString(R.string.ChatListTitleChats);
+        }
+        return getString(R.string.AppName);
+    }
+
     public void updateStatus(TLRPC.User user, boolean animated) {
         if (dialogStoriesCell != null) {
             dialogStoriesCell.updateStatus(user, animated);
@@ -2978,6 +3008,7 @@ rightFragmentOffset = -lerp(-scrollOffset + (dp(!rightFragmentTransitionIsOpen &
             SimpleTextView textView = actionBar.getTitleTextView();
             ((SelectAnimatedEmojiDialog) selectAnimatedEmojiDialog.getContentView()).setScrimDrawable(textView != null && textView.getRightDrawable() == statusDrawable ? statusDrawable : null, textView);
         }
+        actionBar.setTitle(getChatListTitle(), statusDrawable);
     }
 
     @Override
@@ -3451,7 +3482,7 @@ rightFragmentOffset = -lerp(-scrollOffset + (dp(!rightFragmentTransitionIsOpen &
             } else {
                 statusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(null, dp(26));
                 statusDrawable.center = true;
-                actionBar.setTitle(getString(R.string.AppName), statusDrawable);
+                actionBar.setTitle(getChatListTitle(), statusDrawable);
                 updateStatus(UserConfig.getInstance(currentAccount).getCurrentUser(), false);
             }
             if (folderId == 0) {
