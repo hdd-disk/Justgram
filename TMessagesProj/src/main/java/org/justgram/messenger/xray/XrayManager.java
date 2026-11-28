@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.text.TextUtils;
+import android.util.Base64;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -22,6 +23,7 @@ import org.telegram.utils.proxy.ProxySettings;
 import java.net.ServerSocket;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -36,6 +38,10 @@ import okhttp3.Request;
 import okhttp3.Response;
 
 public class XrayManager {
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final String LOCAL_SOCKS_USER_PREFIX = "jg-xray-";
+    private static final int LOCAL_SOCKS_CREDENTIAL_BYTES = 18;
 
     private static volatile XrayManager Instance;
 
@@ -60,6 +66,15 @@ public class XrayManager {
     private String lastError;
     private int currentActivePort = 25565;
     private XrayProfile activeProfile;
+
+    /**
+     * Credentials of the loopback SOCKS5 inbound. Regenerated on every start and only
+     * handed to Telegram's proxy settings, so another app on the device cannot reuse
+     * the local tunnel even if it knows the port.
+     */
+    private String localSocksUser;
+    private String localSocksPassword;
+    private SharedConfig.ProxyInfo localProxyInfo;
 
     private final OkHttpClient httpClient;
 
@@ -232,6 +247,7 @@ public class XrayManager {
                 port = getLocalPort();
             }
             currentActivePort = port;
+            regenerateLocalSocksCredentialsLocked();
 
             String configJson = generateConfigJson();
 
@@ -264,10 +280,12 @@ public class XrayManager {
                 }
             });
 
-            coreController.startLoop(configJson, currentActivePort);
+            // Second argument is a TUN file descriptor, not the port: the SOCKS inbound
+            // already carries its port in the config, so no TUN is used here.
+            coreController.startLoop(configJson, 0);
             isRunning = true;
 
-            enableTgProxy(currentActivePort);
+            enableTgProxy(currentActivePort, localSocksUser, localSocksPassword);
 
             return true;
         } catch (Exception e) {
@@ -300,34 +318,42 @@ public class XrayManager {
         disableTgProxy();
     }
 
-    private void enableTgProxy(int port) {
+    private void enableTgProxy(int port, String user, String password) {
         try {
+            // A previous run used different credentials, so its entry is useless now.
+            removeLocalProxyEntry();
+
             ProxySettings proxySettings = ProxySettings.builder()
                     .setAddress("127.0.0.1")
                     .setPort(port)
-                    .setUser("")
-                    .setPassword("")
+                    .setUser(user)
+                    .setPassword(password)
                     .setSecret("")
                     .setType(ProxySettings.Type.SOCKS5)
                     .build();
             SharedConfig.ProxyInfo proxyInfo = SharedConfig.addProxy(new SharedConfig.ProxyInfo(proxySettings));
+            localProxyInfo = proxyInfo;
             SharedConfig.currentProxy = proxyInfo;
             SharedConfig.saveProxyList();
 
             SharedPreferences.Editor editor = MessagesController.getGlobalMainSettings().edit();
+            editor.putInt("proxy_type", ProxySettings.typeToInt(ProxySettings.Type.SOCKS5));
             editor.putBoolean("proxy_enabled", true);
             editor.putString("proxy_ip", "127.0.0.1");
             editor.putInt("proxy_port", port);
-            editor.putString("proxy_user", "");
-            editor.putString("proxy_pass", "");
-            editor.putString("proxy_secret", "");
+            editor.putString("proxy_user", user);
+            editor.putString("proxy_pass", password);
+            editor.remove("proxy_secret");
             editor.putBoolean("proxy_enabled_calls", true);
             editor.commit();
 
             ConnectionsManager.setProxySettings(true, proxySettings);
 
             AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged));
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            if (BuildVars.LOGS_ENABLED) {
+                FileLog.e(e);
+            }
         }
     }
 
@@ -336,19 +362,74 @@ public class XrayManager {
             SharedPreferences.Editor editor = MessagesController.getGlobalMainSettings().edit();
             editor.putBoolean("proxy_enabled", false);
             editor.putBoolean("proxy_enabled_calls", false);
+            editor.remove("proxy_user");
+            editor.remove("proxy_pass");
+            editor.remove("proxy_secret");
             editor.commit();
 
             ConnectionsManager.setProxySettings(false, null);
+
+            removeLocalProxyEntry();
+            synchronized (this) {
+                localSocksUser = null;
+                localSocksPassword = null;
+            }
 
             AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged));
         } catch (Exception ignored) {
         }
     }
 
+    /**
+     * Removes the loopback proxy entries created by previous runs. Without this every start
+     * would append a new entry (the credentials change) and keep the dead ones around.
+     */
+    private void removeLocalProxyEntry() {
+        SharedConfig.ProxyInfo previous = localProxyInfo;
+        localProxyInfo = null;
+        if (previous != null) {
+            SharedConfig.deleteProxy(previous);
+        }
+
+        // Also clean up entries left behind if the process died while Xray was running.
+        SharedConfig.loadProxyList();
+        List<SharedConfig.ProxyInfo> stale = new ArrayList<>();
+        for (SharedConfig.ProxyInfo info : SharedConfig.proxyList) {
+            ProxySettings settings = info.settings;
+            if (settings.getType() == ProxySettings.Type.SOCKS5
+                    && "127.0.0.1".equals(settings.getAddress())
+                    && settings.getUser().startsWith(LOCAL_SOCKS_USER_PREFIX)) {
+                stale.add(info);
+            }
+        }
+        for (SharedConfig.ProxyInfo info : stale) {
+            SharedConfig.deleteProxy(info);
+        }
+    }
+
+    /** Caller must hold the XrayManager monitor. */
+    private void regenerateLocalSocksCredentialsLocked() {
+        localSocksUser = LOCAL_SOCKS_USER_PREFIX + generateRandomToken();
+        localSocksPassword = generateRandomToken();
+    }
+
+    private static String generateRandomToken() {
+        byte[] bytes = new byte[LOCAL_SOCKS_CREDENTIAL_BYTES];
+        SECURE_RANDOM.nextBytes(bytes);
+        return Base64.encodeToString(bytes, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
+    }
+
     public String generateConfigJson() throws Exception {
         XrayProfile profile;
+        final String socksUser;
+        final String socksPassword;
         synchronized (this) {
             profile = activeProfile;
+            if (TextUtils.isEmpty(localSocksUser) || TextUtils.isEmpty(localSocksPassword)) {
+                regenerateLocalSocksCredentialsLocked();
+            }
+            socksUser = localSocksUser;
+            socksPassword = localSocksPassword;
         }
         if (profile == null) {
             throw new Exception("No active profile");
@@ -377,9 +458,16 @@ public class XrayManager {
         inbound.put("listen", "127.0.0.1");
         inbound.put("protocol", "socks");
 
+        // Password auth keeps other apps on the device from using the loopback tunnel.
         JSONObject inboundSettings = new JSONObject();
-        inboundSettings.put("auth", "noauth");
+        inboundSettings.put("auth", "password");
         inboundSettings.put("udp", true);
+        JSONArray accounts = new JSONArray();
+        JSONObject account = new JSONObject();
+        account.put("user", socksUser);
+        account.put("pass", socksPassword);
+        accounts.put(account);
+        inboundSettings.put("accounts", accounts);
         inbound.put("settings", inboundSettings);
 
         JSONObject sniffing = new JSONObject();
