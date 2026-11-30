@@ -147,6 +147,7 @@ import androidx.viewpager.widget.ViewPager;
 
 import com.android.internal.telephony.ITelephony;
 
+import org.justgram.messenger.JustgramConfig;
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.utils.proxy.ProxySettings;
@@ -4154,6 +4155,9 @@ public class AndroidUtilities {
     public static String formatWholeNumber(int v, int dif) {
         if (v == 0) {
             return "0";
+        }
+        if (JustgramConfig.disableNumberRounding) {
+            return formatCount(v);
         }
         float num_ = v;
         int count = 0;

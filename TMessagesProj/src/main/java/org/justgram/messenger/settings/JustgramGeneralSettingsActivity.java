@@ -28,6 +28,7 @@ public class JustgramGeneralSettingsActivity extends BaseFragment {
     private final static int ID_WS_DOMAIN = 3;
     private final static int ID_FINGERPRINT = 4;
     private final static int ID_ALT_SOUND_IN = 5;
+    private final static int ID_DISABLE_NUMBER_ROUNDING = 6;
 
     private UniversalRecyclerView listView;
 
@@ -71,6 +72,7 @@ public class JustgramGeneralSettingsActivity extends BaseFragment {
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         adapter.whiteSectionStart();
         items.add(UItem.asCheck(ID_SHOW_ACCOUNT_ID, getString(R.string.ShowAccountId)).setChecked(JustgramConfig.showAccountId));
+        items.add(UItem.asCheck(ID_DISABLE_NUMBER_ROUNDING, getString(R.string.DisableNumberRounding)).setChecked(JustgramConfig.disableNumberRounding));
         adapter.whiteSectionEnd();
 
         items.add(UItem.asShadow(null));
@@ -117,6 +119,14 @@ public class JustgramGeneralSettingsActivity extends BaseFragment {
                 JustgramConfig.altSoundIn = !JustgramConfig.altSoundIn;
                 JustgramConfig.saveConfig();
                 listView.adapter.update(true);
+                break;
+            case ID_DISABLE_NUMBER_ROUNDING:
+                JustgramConfig.disableNumberRounding = !JustgramConfig.disableNumberRounding;
+                JustgramConfig.saveConfig();
+                listView.adapter.update(true);
+                if (parentLayout != null) {
+                    parentLayout.rebuildAllFragmentViews(true, true);
+                }
                 break;
         }
     }

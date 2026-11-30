@@ -19,6 +19,7 @@ public class JustgramConfig {
     public static boolean sectionsSeparatedHeaders = true;
     public static boolean adaptiveChatTitle = true;
     public static boolean hideCallButton = false;
+    public static boolean disableNumberRounding = false;
     public static int chatListTitleMode = 0;
     public static String chatListTitleCustom = "";
 
@@ -73,6 +74,7 @@ public class JustgramConfig {
             sectionsSeparatedHeaders = preferences.getBoolean("sectionsSeparatedHeaders", true);
             adaptiveChatTitle = preferences.getBoolean("adaptiveChatTitle", true);
             hideCallButton = preferences.getBoolean("hideCallButton", false);
+            disableNumberRounding = preferences.getBoolean("disableNumberRounding", false);
             chatListTitleMode = preferences.getInt("chatListTitleMode", 0);
             chatListTitleCustom = preferences.getString("chatListTitleCustom", "");
             final boolean irritantsInitialized = preferences.getBoolean("irritantsInitialized", false);
@@ -124,6 +126,7 @@ public class JustgramConfig {
             editor.putBoolean("sectionsSeparatedHeaders", sectionsSeparatedHeaders);
             editor.putBoolean("adaptiveChatTitle", adaptiveChatTitle);
             editor.putBoolean("hideCallButton", hideCallButton);
+            editor.putBoolean("disableNumberRounding", disableNumberRounding);
             editor.putInt("chatListTitleMode", chatListTitleMode);
             editor.putString("chatListTitleCustom", chatListTitleCustom);
             editor.putBoolean("irritantsInitialized", true);

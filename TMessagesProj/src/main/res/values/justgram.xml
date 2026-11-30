@@ -138,6 +138,9 @@
     <string name="RestartPluginSystemToApplyUpdate">Update loaded, restart Plugin Engine to apply</string>
     <string name="RestoreSdkFromApk">Restore SDK from APK</string>
 
+    <string name="DisableNumberRounding">Disable number rounding</string>
+    <string name="DisableNumberRoundingInfo">Show full numbers instead of abbreviated ones (for example, 1234 instead of 1K).</string>
+
     <string name="XrayVersion">Xray Version</string>
     <string name="XrayEnable">Enable Xray</string>
     <string name="XrayRandomPort">Random Local Port</string>
