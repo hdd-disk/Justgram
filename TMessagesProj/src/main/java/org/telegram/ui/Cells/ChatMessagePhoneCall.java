@@ -11,6 +11,7 @@ import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextUtils;
 import android.view.Gravity;
+import org.justgram.messenger.JustgramConfig;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.LocaleController;
@@ -56,7 +57,7 @@ class ChatMessagePhoneCall {
             maxWidth = dp(10);
         }
 
-        String time = LocaleController.getInstance().getFormatterDay().format((long) (messageObject.messageOwner.date) * 1000);
+        String time = (JustgramConfig.showSecondsInMessageTime ? LocaleController.getInstance().getFormatterDayWithSeconds() : LocaleController.getInstance().getFormatterDay()).format((long) (messageObject.messageOwner.date) * 1000);
         final boolean isMissed, isBusy, video;
         final int duration;
         final ArrayList<TLRPC.Peer> other_participants;

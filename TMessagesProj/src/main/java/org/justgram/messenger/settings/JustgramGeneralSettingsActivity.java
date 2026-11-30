@@ -29,6 +29,7 @@ public class JustgramGeneralSettingsActivity extends BaseFragment {
     private final static int ID_FINGERPRINT = 4;
     private final static int ID_ALT_SOUND_IN = 5;
     private final static int ID_DISABLE_NUMBER_ROUNDING = 6;
+    private final static int ID_SHOW_SECONDS_IN_MESSAGE_TIME = 7;
 
     private UniversalRecyclerView listView;
 
@@ -73,6 +74,7 @@ public class JustgramGeneralSettingsActivity extends BaseFragment {
         adapter.whiteSectionStart();
         items.add(UItem.asCheck(ID_SHOW_ACCOUNT_ID, getString(R.string.ShowAccountId)).setChecked(JustgramConfig.showAccountId));
         items.add(UItem.asCheck(ID_DISABLE_NUMBER_ROUNDING, getString(R.string.DisableNumberRounding)).setChecked(JustgramConfig.disableNumberRounding));
+        items.add(UItem.asCheck(ID_SHOW_SECONDS_IN_MESSAGE_TIME, getString(R.string.ShowSecondsInMessageTime)).setChecked(JustgramConfig.showSecondsInMessageTime));
         adapter.whiteSectionEnd();
 
         items.add(UItem.asShadow(null));
@@ -122,6 +124,14 @@ public class JustgramGeneralSettingsActivity extends BaseFragment {
                 break;
             case ID_DISABLE_NUMBER_ROUNDING:
                 JustgramConfig.disableNumberRounding = !JustgramConfig.disableNumberRounding;
+                JustgramConfig.saveConfig();
+                listView.adapter.update(true);
+                if (parentLayout != null) {
+                    parentLayout.rebuildAllFragmentViews(true, true);
+                }
+                break;
+            case ID_SHOW_SECONDS_IN_MESSAGE_TIME:
+                JustgramConfig.showSecondsInMessageTime = !JustgramConfig.showSecondsInMessageTime;
                 JustgramConfig.saveConfig();
                 listView.adapter.update(true);
                 if (parentLayout != null) {

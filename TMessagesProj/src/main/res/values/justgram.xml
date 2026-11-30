@@ -140,6 +140,7 @@
 
     <string name="DisableNumberRounding">Disable number rounding</string>
     <string name="DisableNumberRoundingInfo">Show full numbers instead of abbreviated ones (for example, 1234 instead of 1K).</string>
+    <string name="ShowSecondsInMessageTime">Show seconds in message time</string>
 
     <string name="XrayVersion">Xray Version</string>
     <string name="XrayEnable">Enable Xray</string>

@@ -100,6 +100,7 @@
 
     <string name="DisableNumberRounding">Отключить округление чисел</string>
     <string name="DisableNumberRoundingInfo">Показывать полные числа вместо сокращённых (например, 1234 вместо 1K).</string>
+    <string name="ShowSecondsInMessageTime">Показывать секунды во времени сообщений</string>
 
     <string name="XrayVersion">Версия Xray</string>
     <string name="XrayEnable">Включить Xray</string>
