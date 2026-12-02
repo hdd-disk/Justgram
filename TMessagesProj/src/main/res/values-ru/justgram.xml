@@ -127,11 +127,5 @@
     <string name="XrayDeleteSub">Удалить подписку</string>
 
     <string name="JustgramUpdateTitle">Обновить Justgram</string>
-    <string name="AppUpdateVersionAndSize">Версия %1$s • %2$s</string>
-    <string name="AppBetaUpdateVersion">Версия %1$s (%2$s)</string>
-    <string name="AppUpdateDownloading">Загрузка %1$d%%…</string>
-    <string name="AppUpdateNow">Обновить</string>
-    <string name="AppUpdateDownloadNow">Скачать</string>
-    <string name="AppUpdateRemindMeLater">Напомнить позже</string>
 
 </resources>
