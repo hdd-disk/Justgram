@@ -101,8 +101,7 @@
     <string name="DisableNumberRounding">Отключить округление чисел</string>
     <string name="DisableNumberRoundingInfo">Показывать полные числа вместо сокращённых (например, 1234 вместо 1K).</string>
     <string name="ShowSecondsInMessageTime">Показывать секунды во времени сообщений</string>
-    <string name="ConfirmInternalLinks">Подтверждать ссылки Telegram</string>
-    <string name="ConfirmInternalLinksAbout">Спрашивать подтверждение перед открытием ссылок t.me и tg://, показывая сначала адрес. Помогает против ссылок, которые незаметно подписывают на канал или открывают бота.</string>
+    <string name="ConfirmLinks">Подтверждать ссылки</string>
 
     <string name="XrayVersion">Версия Xray</string>
     <string name="XrayEnable">Включить Xray</string>

@@ -30,7 +30,7 @@ public class JustgramGeneralSettingsActivity extends BaseFragment {
     private final static int ID_ALT_SOUND_IN = 5;
     private final static int ID_DISABLE_NUMBER_ROUNDING = 6;
     private final static int ID_SHOW_SECONDS_IN_MESSAGE_TIME = 7;
-    private final static int ID_CONFIRM_INTERNAL_LINKS = 8;
+    private final static int ID_CONFIRM_LINKS = 8;
 
     private UniversalRecyclerView listView;
 
@@ -76,10 +76,10 @@ public class JustgramGeneralSettingsActivity extends BaseFragment {
         items.add(UItem.asCheck(ID_SHOW_ACCOUNT_ID, getString(R.string.ShowAccountId)).setChecked(JustgramConfig.showAccountId));
         items.add(UItem.asCheck(ID_DISABLE_NUMBER_ROUNDING, getString(R.string.DisableNumberRounding)).setChecked(JustgramConfig.disableNumberRounding));
         items.add(UItem.asCheck(ID_SHOW_SECONDS_IN_MESSAGE_TIME, getString(R.string.ShowSecondsInMessageTime)).setChecked(JustgramConfig.showSecondsInMessageTime));
-        items.add(UItem.asCheck(ID_CONFIRM_INTERNAL_LINKS, getString(R.string.ConfirmInternalLinks)).setChecked(JustgramConfig.confirmInternalLinks));
+        items.add(UItem.asCheck(ID_CONFIRM_LINKS, getString(R.string.ConfirmLinks)).setChecked(JustgramConfig.confirmLinks));
         adapter.whiteSectionEnd();
 
-        items.add(UItem.asShadow(getString(R.string.ConfirmInternalLinksAbout)));
+        items.add(UItem.asShadow(null));
 
         adapter.whiteSectionStart();
         items.add(UItem.asCheck(ID_WS_TRANSPORT, getString(R.string.WebSocketTransport)).setChecked(JustgramConfig.webSocketTransport));
@@ -140,8 +140,8 @@ public class JustgramGeneralSettingsActivity extends BaseFragment {
                     parentLayout.rebuildAllFragmentViews(true, true);
                 }
                 break;
-            case ID_CONFIRM_INTERNAL_LINKS:
-                JustgramConfig.confirmInternalLinks = !JustgramConfig.confirmInternalLinks;
+            case ID_CONFIRM_LINKS:
+                JustgramConfig.confirmLinks = !JustgramConfig.confirmLinks;
                 JustgramConfig.saveConfig();
                 listView.adapter.update(true);
                 break;
