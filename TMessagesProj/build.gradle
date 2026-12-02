@@ -52,7 +52,9 @@ configurations {
 
 def nativeTarget = getProps('NATIVE_TARGET') ?: System.getenv('NATIVE_TARGET') ?: (project.hasProperty('NATIVE_TARGET') ? project.property('NATIVE_TARGET') : '')
 
-// Plugin package is arm-only: shadowhook doesn't support x86.
+// GitHub repository (owner/name) used for in-app updates, configured in local.properties.
+def githubRepository = (getProps('GITHUB_REPOSITORY') ?: 'hdd-disk/Justgram').trim()
+
 def pluginAbis = ['armeabi-v7a', 'arm64-v8a']
 def normalAbis = ['armeabi-v7a', 'arm64-v8a', 'x86_64']
 
@@ -245,6 +247,8 @@ android {
                 targets 'tmessages.49', 'twidget'
             }
         }
+
+        buildConfigField "String", "GITHUB_REPOSITORY", "\"" + githubRepository + "\""
     }
 
     buildTypes {

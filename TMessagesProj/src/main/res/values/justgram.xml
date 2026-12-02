@@ -164,4 +164,6 @@
     <string name="XrayUpdateSub">Update Subscription</string>
     <string name="XrayDeleteSub">Delete Subscription</string>
 
+    <string name="JustgramUpdateTitle">Update Justgram</string>
+
 </resources>

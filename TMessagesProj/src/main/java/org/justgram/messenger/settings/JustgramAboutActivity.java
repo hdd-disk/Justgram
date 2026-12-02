@@ -6,6 +6,7 @@ import android.content.Context;
 import android.view.View;
 import android.widget.FrameLayout;
 
+import org.justgram.messenger.updates.GitHubUpdaterController;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.browser.Browser;
@@ -69,7 +70,7 @@ public class JustgramAboutActivity extends BaseFragment {
     private void onClick(UItem item) {
         switch (item.id) {
             case ID_GITHUB:
-                Browser.openUrl(getParentActivity(), "https://github.com/hdd-disk/justgram");
+                Browser.openUrl(getParentActivity(), "https://github.com/" + GitHubUpdaterController.getRepository());
                 break;
             case ID_CHANNEL:
                 Browser.openUrl(getParentActivity(), "https://t.me/Justgram_client");
