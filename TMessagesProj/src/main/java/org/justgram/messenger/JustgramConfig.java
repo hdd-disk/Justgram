@@ -21,7 +21,7 @@ public class JustgramConfig {
     public static boolean hideCallButton = false;
     public static boolean disableNumberRounding = false;
     public static boolean showSecondsInMessageTime = false;
-    public static boolean confirmInternalLinks = false;
+    public static boolean confirmInternalLinks = true;
     public static int chatListTitleMode = 0;
     public static String chatListTitleCustom = "";
 
@@ -78,7 +78,7 @@ public class JustgramConfig {
             hideCallButton = preferences.getBoolean("hideCallButton", false);
             disableNumberRounding = preferences.getBoolean("disableNumberRounding", false);
             showSecondsInMessageTime = preferences.getBoolean("showSecondsInMessageTime", false);
-            confirmInternalLinks = preferences.getBoolean("confirmInternalLinks", false);
+            confirmInternalLinks = preferences.getBoolean("confirmInternalLinks", true);
             chatListTitleMode = preferences.getInt("chatListTitleMode", 0);
             chatListTitleCustom = preferences.getString("chatListTitleCustom", "");
             final boolean irritantsInitialized = preferences.getBoolean("irritantsInitialized", false);
