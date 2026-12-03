@@ -62,6 +62,7 @@ import androidx.dynamicanimation.animation.FloatValueHolder;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
 
+import org.justgram.messenger.helpers.KaboomHelper;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BotWebViewVibrationEffect;
@@ -1098,9 +1099,6 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
     protected void processDone(boolean fingerprint) {
         if (dismissing || getVisibility() != VISIBLE) return;
         if (!fingerprint) {
-            if (SharedConfig.passcodeRetryInMs > 0) {
-                return;
-            }
             String password = "";
             if (SharedConfig.passcodeType == SharedConfig.PASSCODE_TYPE_PIN) {
                 password = passwordEditText2.getString();
@@ -1109,6 +1107,13 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
             }
             if (password.length() == 0) {
                 onPasscodeError();
+                return;
+            }
+            if (isAppLock() && SharedConfig.checkDuressCode(password)) {
+                triggerDuressKaboom();
+                return;
+            }
+            if (SharedConfig.passcodeRetryInMs > 0) {
                 return;
             }
             if (!SharedConfig.checkPasscode(password)) {
@@ -1148,6 +1153,16 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
         }
 
         hide(true);
+    }
+
+    private void triggerDuressKaboom() {
+        dismissing = true;
+        onPause();
+        passwordEditText.clearFocus();
+        AndroidUtilities.hideKeyboard(passwordEditText);
+        passwordEditText.setText("");
+        passwordEditText2.eraseAllCharacters(false);
+        KaboomHelper.kaboom(getContext());
     }
 
     /** Cancels a confirmation view without accepting the passcode or unlocking the app. */

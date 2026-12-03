@@ -233,6 +233,8 @@ public class SharedConfig {
     public static long lastUptimeMillis;
     public static int badPasscodeTries;
     public static byte[] passcodeSalt = new byte[0];
+    public static String duressHash = "";
+    public static byte[] duressSalt = new byte[0];
     public static boolean appLocked;
     public static int autoLockIn = 60 * 60;
 
@@ -442,6 +444,8 @@ public class SharedConfig {
                 editor.putBoolean("saveIncomingPhotos", saveIncomingPhotos);
                 editor.putString("passcodeHash1", passcodeHash);
                 editor.putString("passcodeSalt", passcodeSalt.length > 0 ? Base64.encodeToString(passcodeSalt, Base64.DEFAULT) : "");
+                editor.putString("duressHash", duressHash);
+                editor.putString("duressSalt", duressSalt.length > 0 ? Base64.encodeToString(duressSalt, Base64.DEFAULT) : "");
                 editor.putBoolean("appLocked", appLocked);
                 editor.putInt("passcodeType", passcodeType);
                 editor.putLong("passcodeRetryInMs", passcodeRetryInMs);
@@ -521,6 +525,18 @@ public class SharedConfig {
             SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("userconfing", Context.MODE_PRIVATE);
             saveIncomingPhotos = preferences.getBoolean("saveIncomingPhotos", false);
             passcodeHash = preferences.getString("passcodeHash1", "");
+            duressHash = preferences.getString("duressHash", "");
+            String duressSaltString = preferences.getString("duressSalt", "");
+            if (duressSaltString.length() > 0) {
+                try {
+                    duressSalt = Base64.decode(duressSaltString, Base64.DEFAULT);
+                } catch (Exception e) {
+                    duressSalt = new byte[0];
+                    duressHash = "";
+                }
+            } else {
+                duressSalt = new byte[0];
+            }
             appLocked = preferences.getBoolean("appLocked", false);
             passcodeType = preferences.getInt("passcodeType", 0);
             passcodeRetryInMs = preferences.getLong("passcodeRetryInMs", 0);
@@ -867,6 +883,52 @@ public class SharedConfig {
         return false;
     }
 
+    public static boolean hasDuressCode() {
+        return !TextUtils.isEmpty(duressHash);
+    }
+
+    public static boolean checkDuressCode(String passcode) {
+        if (TextUtils.isEmpty(duressHash) || TextUtils.isEmpty(passcode) || duressSalt.length == 0) {
+            return false;
+        }
+        try {
+            byte[] passcodeBytes = passcode.getBytes("UTF-8");
+            byte[] bytes = new byte[32 + passcodeBytes.length];
+            System.arraycopy(duressSalt, 0, bytes, 0, 16);
+            System.arraycopy(passcodeBytes, 0, bytes, 16, passcodeBytes.length);
+            System.arraycopy(duressSalt, 0, bytes, passcodeBytes.length + 16, 16);
+            String hash = Utilities.bytesToHex(Utilities.computeSHA256(bytes, 0, bytes.length));
+            return duressHash.equals(hash);
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
+        return false;
+    }
+
+    public static void setDuressCode(String passcode) {
+        try {
+            duressSalt = new byte[16];
+            Utilities.random.nextBytes(duressSalt);
+            byte[] passcodeBytes = passcode.getBytes("UTF-8");
+            byte[] bytes = new byte[32 + passcodeBytes.length];
+            System.arraycopy(duressSalt, 0, bytes, 0, 16);
+            System.arraycopy(passcodeBytes, 0, bytes, 16, passcodeBytes.length);
+            System.arraycopy(duressSalt, 0, bytes, passcodeBytes.length + 16, 16);
+            duressHash = Utilities.bytesToHex(Utilities.computeSHA256(bytes, 0, bytes.length));
+            saveConfig();
+        } catch (Exception e) {
+            duressHash = "";
+            duressSalt = new byte[0];
+            FileLog.e(e);
+        }
+    }
+
+    public static void clearDuressCode() {
+        duressHash = "";
+        duressSalt = new byte[0];
+        saveConfig();
+    }
+
     public static void clearConfig() {
         saveIncomingPhotos = false;
         appLocked = false;
@@ -876,6 +938,8 @@ public class SharedConfig {
         badPasscodeTries = 0;
         passcodeHash = "";
         passcodeSalt = new byte[0];
+        duressHash = "";
+        duressSalt = new byte[0];
         autoLockIn = 60 * 60;
         lastPauseTime = 0;
         useFingerprintLock = true;

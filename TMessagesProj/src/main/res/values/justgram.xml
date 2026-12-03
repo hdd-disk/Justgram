@@ -55,6 +55,12 @@
     <string name="ChatListTitleUsername">Username</string>
     <string name="ChatListTitleChats">Chats</string>
     <string name="KaboomDescription">This action will DESTROY your Justgram data. Continue?</string>
+    <string name="DuressCode">Duress code</string>
+    <string name="DuressCodeInfo">Enter a 4-digit code. If you enter it on the lock screen, all Justgram data on this device will be destroyed immediately.</string>
+    <string name="DuressCodeConfirm">Confirm duress code</string>
+    <string name="DuressCodeConfirmInfo">Enter the same duress code again. Warning: this cannot be undone.</string>
+    <string name="DuressCodeSet">Set</string>
+    <string name="DuressCodeNotSet">Not set</string>
     <string name="AltSoundIn">Desktop-like message sound</string>
 
     <string name="PluginNoDescription">No description</string>

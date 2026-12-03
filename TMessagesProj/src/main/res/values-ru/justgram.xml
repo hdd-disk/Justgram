@@ -51,6 +51,12 @@
     <string name="ChatListTitleUsername">Username</string>
     <string name="ChatListTitleChats">Чаты</string>
     <string name="KaboomDescription">Это действие УНИЧТОЖИТ ваши данные Justgram. Продолжить?</string>
+    <string name="DuressCode">Код принуждения</string>
+    <string name="DuressCodeInfo">Введите код из 4 цифр. Если ввести его на экране блокировки, все данные Justgram на этом устройстве будут немедленно уничтожены.</string>
+    <string name="DuressCodeConfirm">Подтвердите код принуждения</string>
+    <string name="DuressCodeConfirmInfo">Введите тот же код ещё раз. Внимание: отменить это будет невозможно.</string>
+    <string name="DuressCodeSet">Установлен</string>
+    <string name="DuressCodeNotSet">Не установлен</string>
     <string name="AltSoundIn">Звук сообщения как на десктопе</string>
 
     <string name="EnablePluginsEngine">Включить систему плагинов</string>
