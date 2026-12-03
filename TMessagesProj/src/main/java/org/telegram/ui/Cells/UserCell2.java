@@ -45,6 +45,8 @@ public class UserCell2 extends FrameLayout implements Theme.Colorable {
     private SimpleTextView nameTextView;
     private SimpleTextView statusTextView;
     private ImageView imageView;
+    private ImageView mutualContactView;
+    private boolean mutualContactShown;
     private CheckBox checkBox;
     private CheckBoxSquare checkBoxBig;
 
@@ -115,6 +117,15 @@ public class UserCell2 extends FrameLayout implements Theme.Colorable {
             checkBox.setColor(Theme.getColor(Theme.key_checkbox, resourcesProvider), Theme.getColor(Theme.key_checkboxCheck, resourcesProvider));
             addView(checkBox, LayoutHelper.createFrame(22, 22, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, LocaleController.isRTL ? 0 : 37 + padding, 41, LocaleController.isRTL ? 37 + padding : 0, 0));
         }
+
+        int mutualContactRightMargin = 16;
+        mutualContactView = new ImageView(context);
+        mutualContactView.setScaleType(ImageView.ScaleType.CENTER);
+        mutualContactView.setImageResource(R.drawable.outline_groups_24);
+        mutualContactView.setVisibility(GONE);
+        mutualContactView.setContentDescription(LocaleController.getString(R.string.MutualContact));
+        mutualContactView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        addView(mutualContactView, LayoutHelper.createFrame(20, 20, (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL, LocaleController.isRTL ? mutualContactRightMargin : 0, 0, LocaleController.isRTL ? 0 : mutualContactRightMargin, 0));
     }
 
     public void setData(TLObject object, CharSequence name, CharSequence status, int resId) {
@@ -125,6 +136,11 @@ public class UserCell2 extends FrameLayout implements Theme.Colorable {
             nameTextView.setText("");
             statusTextView.setText("");
             avatarImageView.setImageDrawable(null);
+            mutualContactShown = false;
+            updateTextRightPadding();
+            if (mutualContactView != null) {
+                mutualContactView.setVisibility(GONE);
+            }
             return;
         }
         currentStatus = status;
@@ -322,6 +338,24 @@ public class UserCell2 extends FrameLayout implements Theme.Colorable {
             imageView.setVisibility(currentDrawable == 0 ? GONE : VISIBLE);
             imageView.setImageResource(currentDrawable);
         }
+
+        final boolean mutualContact = checkBoxBig == null && currentUser != null && !UserObject.isUserSelf(currentUser) && currentUser.mutual_contact;
+        if (mutualContactShown != mutualContact) {
+            mutualContactShown = mutualContact;
+            updateTextRightPadding();
+        }
+        if (mutualContactView != null) {
+            mutualContactView.setVisibility(mutualContact ? VISIBLE : GONE);
+            if (mutualContact) {
+                mutualContactView.setColorFilter(statusColor, PorterDuff.Mode.MULTIPLY);
+            }
+        }
+    }
+
+    private void updateTextRightPadding() {
+        final int padding = mutualContactShown ? AndroidUtilities.dp(10) : 0;
+        nameTextView.setPadding(LocaleController.isRTL ? padding : 0, 0, !LocaleController.isRTL ? padding : 0, 0);
+        statusTextView.setPadding(LocaleController.isRTL ? padding : 0, 0, !LocaleController.isRTL ? padding : 0, 0);
     }
 
     @Override
@@ -342,6 +376,9 @@ public class UserCell2 extends FrameLayout implements Theme.Colorable {
                 } else if (current == oldStatusColor && oldStatusColor != statusColor) {
                     statusTextView.setTextColor(statusColor);
                 }
+            }
+            if (mutualContactView != null && mutualContactView.getVisibility() == VISIBLE) {
+                mutualContactView.setColorFilter(statusColor, PorterDuff.Mode.MULTIPLY);
             }
         } catch (Exception e) {
             FileLog.e(e);

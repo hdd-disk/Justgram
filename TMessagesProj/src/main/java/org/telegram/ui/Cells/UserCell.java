@@ -70,6 +70,12 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
     protected SimpleTextView nameTextView;
     protected SimpleTextView statusTextView;
     private ImageView imageView;
+    private ImageView mutualContactView;
+    private boolean mutualContactShown;
+    private int adminRightPadding;
+    private int externalRightPadding;
+    private boolean externalRightPaddingTop;
+    private boolean externalRightPaddingBottom;
     private CheckBox2 checkBox;
     private CheckBoxSquare checkBoxBig;
     private ImageView checkBox3;
@@ -225,6 +231,18 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
             addView(checkBox3, LayoutHelper.createFrame(24, 24, (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL, LocaleController.isRTL ? 10 + padding : 0, 0, LocaleController.isRTL ? 0 : 10 + padding, 0));
         }
 
+        int mutualContactRightMargin = 16;
+        if (addButton != null) {
+            mutualContactRightMargin += additionalPadding;
+        }
+        mutualContactView = new ImageView(context);
+        mutualContactView.setScaleType(ImageView.ScaleType.CENTER);
+        mutualContactView.setImageResource(R.drawable.outline_groups_24);
+        mutualContactView.setVisibility(GONE);
+        mutualContactView.setContentDescription(getString(R.string.MutualContact));
+        mutualContactView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        addView(mutualContactView, LayoutHelper.createFrame(20, 20, (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL, LocaleController.isRTL ? mutualContactRightMargin : 0, 0, LocaleController.isRTL ? 0 : mutualContactRightMargin, 0));
+
         if (admin) {
             adminTextView = new TextView(context);
             ScaleStateListAnimator.apply(adminTextView, .05f, 1.2f);
@@ -309,17 +327,34 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
         adminTextView.setVisibility(role != null || canAddTag ? VISIBLE : GONE);
         if (role != null || canAddTag) {
             CharSequence text = adminTextView.getText();
-            int size = (int) Math.ceil(adminTextView.getPaint().measureText(text, 0, text.length()));
-            setRightPadding(size, true, false);
+            adminRightPadding = (int) Math.ceil(adminTextView.getPaint().measureText(text, 0, text.length()));
         } else {
-            setRightPadding(0, true, false);
+            adminRightPadding = 0;
         }
+        updateTextRightPadding();
     }
 
     public void setRightPadding(int pad, boolean top, boolean bottom) {
-        if (pad > 0) pad += dp(6);
-        if (top) nameTextView.setPadding(LocaleController.isRTL ? pad : 0, 0, !LocaleController.isRTL ? pad : 0, 0);
-        if (bottom) statusTextView.setPadding(LocaleController.isRTL ? pad : 0, 0, !LocaleController.isRTL ? pad : 0, 0);
+        externalRightPadding = pad;
+        externalRightPaddingTop = top;
+        externalRightPaddingBottom = bottom;
+        updateTextRightPadding();
+    }
+
+    private void updateTextRightPadding() {
+        final int externalPadding = externalRightPadding > 0 ? externalRightPadding + dp(6) : 0;
+        int namePadding = externalRightPaddingTop ? externalPadding : 0;
+        int statusPadding = externalRightPaddingBottom ? externalPadding : 0;
+        if (adminRightPadding > 0) {
+            namePadding = Math.max(namePadding, adminRightPadding + dp(6));
+        }
+        if (mutualContactShown) {
+            final int mutualPadding = dp(10);
+            namePadding = Math.max(namePadding, mutualPadding);
+            statusPadding = Math.max(statusPadding, mutualPadding);
+        }
+        nameTextView.setPadding(LocaleController.isRTL ? namePadding : 0, 0, !LocaleController.isRTL ? namePadding : 0, 0);
+        statusTextView.setPadding(LocaleController.isRTL ? statusPadding : 0, 0, !LocaleController.isRTL ? statusPadding : 0, 0);
     }
 
     public CharSequence getName() {
@@ -348,6 +383,11 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
             nameTextView.setText("");
             statusTextView.setText("");
             avatarImageView.setImageDrawable(null);
+            mutualContactShown = false;
+            updateTextRightPadding();
+            if (mutualContactView != null) {
+                mutualContactView.setVisibility(GONE);
+            }
             return;
         }
         encryptedChat = ec;
@@ -743,6 +783,18 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
             imageView.setImageResource(currentDrawable);
         }
 
+        final boolean mutualContact = checkBoxBig == null && checkBox3 == null && currentUser != null && !UserObject.isUserSelf(currentUser) && currentUser.mutual_contact;
+        if (mutualContactShown != mutualContact) {
+            mutualContactShown = mutualContact;
+            updateTextRightPadding();
+        }
+        if (mutualContactView != null) {
+            mutualContactView.setVisibility(mutualContact ? VISIBLE : GONE);
+            if (mutualContact) {
+                mutualContactView.setColorFilter(statusColor, PorterDuff.Mode.MULTIPLY);
+            }
+        }
+
         lastAvatar = photo;
         if (currentUser != null) {
             avatarImageView.setForUserOrChat(currentUser, avatarDrawable);
@@ -785,6 +837,9 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
             }
             if (avatarImageView != null) {
                 avatarImageView.invalidate();
+            }
+            if (mutualContactView != null && mutualContactView.getVisibility() == VISIBLE) {
+                mutualContactView.setColorFilter(statusColor, PorterDuff.Mode.MULTIPLY);
             }
         } catch (Exception e) {
             FileLog.e(e);
@@ -849,6 +904,10 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
                 if (sb.length() > 0) sb.append(", ");
                 sb.append(status);
             }
+        }
+        if (mutualContactView != null && mutualContactView.getVisibility() == VISIBLE) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(getString(R.string.MutualContact));
         }
         if (sb.length() > 0) {
             info.setContentDescription(sb);
