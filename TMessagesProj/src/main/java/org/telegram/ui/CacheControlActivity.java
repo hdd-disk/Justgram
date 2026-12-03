@@ -8,15 +8,12 @@
 
 package org.telegram.ui;
 
-import static android.content.Context.ACTIVITY_SERVICE;
-
 import static org.telegram.messenger.AndroidUtilities.dp;
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import static org.telegram.messenger.LocaleController.formatString;
 
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
-import android.app.ActivityManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.pm.PackageManager;
@@ -54,6 +51,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.justgram.messenger.helpers.KaboomHelper;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BotWebViewVibrationEffect;
@@ -3307,13 +3305,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
         builder.setTitle("Kaboom");
         builder.setMessage(LocaleController.getString(R.string.KaboomDescription));
-        builder.setPositiveButton("Kaboom!", (dialogInterface, i) -> {
-            try {
-                ((ActivityManager) context.getSystemService(ACTIVITY_SERVICE)).clearApplicationUserData();
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        });
+        builder.setPositiveButton("Kaboom!", (dialogInterface, i) -> KaboomHelper.kaboom(context));
         builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
         AlertDialog alertDialog = builder.create();
         alertDialog.setOnShowListener(dialog1 -> {
