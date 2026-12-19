@@ -826,7 +826,7 @@ tasks.register("buildXray") {
         def goPath = System.getenv('GOPATH') ?: "${userHome}/go"
         def gomobileBin = new File("${goPath}/bin/gomobile")
 
-        def sdkDir = getProps('sdk.dir') ?: System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT') ?: '/home/hdd-disk/Android/Sdk'
+        def sdkDir = getProps('sdk.dir') ?: System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
         def ndkDir = resolvedNdkDir != null ? resolvedNdkDir.absolutePath : "${sdkDir}/ndk/27.2.12479018"
 
         def pathEnv = "${goPath}/bin:/usr/local/go/bin:" + (System.getenv('PATH') ?: '')
