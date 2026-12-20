@@ -552,22 +552,6 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
                 }
             }
 
-            @Override
-            protected void drawList(Canvas blurCanvas, boolean top, ArrayList<IViewWithInvalidateCallback> views) {
-                for (int i = 0; i < recyclerListView.getChildCount(); i++) {
-                    View child = recyclerListView.getChildAt(i);
-                    if (child.getY() < dp(100) && child.getVisibility() == View.VISIBLE) {
-                        int restore = blurCanvas.save();
-                        blurCanvas.translate(recyclerListView.getX() + child.getX(), getY() + recyclerListView.getY() + child.getY());
-                        if (views != null && child instanceof IViewWithInvalidateCallback) {
-                            views.add((IViewWithInvalidateCallback) child);
-                        }
-                        child.draw(blurCanvas);
-                        blurCanvas.restoreToCount(restore);
-                    }
-                }
-            }
-
             private Paint actionBarPaint = new Paint();
 
             @Override

@@ -198,7 +198,10 @@ android {
         }
     }
 
-    sourceSets.main.jniLibs.srcDirs = ['./jni/']
+    // jni/ holds sources plus Rust cargo target dirs (with host/proc-macro .so files);
+    // AGP treats top-level entries under a jniLibs source dir as ABIs, so it cannot
+    // be used as a jniLibs root. CMake outputs are packaged by externalNativeBuild.
+    sourceSets.main.jniLibs.srcDirs = []
     sourceSets.plugin.jniLibs.srcDirs += "$buildDir/generated/chaquopyJniLibs"
     sourceSets.plugin.assets.srcDirs += "$buildDir/generated/chaquopyBootstrapNative"
     sourceSets.plugin.assets.srcDirs += "$buildDir/generated/chaquopyStdlib"
@@ -223,8 +226,8 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_21
-        targetCompatibility JavaVersion.VERSION_21
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
 
         coreLibraryDesugaringEnabled true
     }
@@ -339,12 +342,13 @@ dependencies {
         exclude group: 'ru.noties', module: 'jlatexmath-android'
     }
 
-    api project(":TMessagesProj_Modules:media3:media-lib-exoplayer")
-    api project(":TMessagesProj_Modules:media3:media-lib-exoplayer-dash")
-    api project(":TMessagesProj_Modules:media3:media-lib-exoplayer-hls")
-    api project(":TMessagesProj_Modules:media3:media-lib-decoder-ffmpeg")
-    api project(":TMessagesProj_Modules:media3:media-lib-session")
-    api project(':jlatexmath')
+    // Built from TMessagesProj_Modules/media (included build, see settings.gradle).
+    def media3Version = '1.11.1'
+    api "androidx.media3:media3-exoplayer:$media3Version"
+    api "androidx.media3:media3-exoplayer-dash:$media3Version"
+    api "androidx.media3:media3-exoplayer-hls:$media3Version"
+    api "androidx.media3:media3-decoder-ffmpeg:$media3Version"
+    api "androidx.media3:media3-session:$media3Version"
 
     constraints {
         implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.0") {
@@ -616,28 +620,34 @@ def nativeExec = objects.newInstance(NativeExecOps).execOps
 task patchNativeSources {
     description = 'Init native submodules and apply source patches.'
     doLast {
-        nativeExec.exec {
-            workingDir rootDir
-
-            commandLine 'git', 'submodule', 'update', '--init', '--recursive',
-                'TMessagesProj/jni/third_party/libvpx',
-                'TMessagesProj/jni/third_party/ffmpeg',
-                'TMessagesProj/jni/third_party/dav1d',
-                'TMessagesProj/jni/third_party/xiph/ogg',
-                'TMessagesProj/jni/third_party/xiph/opus',
-                'TMessagesProj/jni/third_party/xiph/opusfile',
-                'TMessagesProj/jni/third_party/openh264',
-                'TMessagesProj/jni/third_party/libyuv',
-                'TMessagesProj/jni/third_party/sqlite',
-                'TMessagesProj/jni/tgcalls',
-                'TMessagesProj/jni/wallet-engine',
-                'TMessagesProj/jni/mtproto-engine',
-                'TMessagesProj/jni/third_party/libprisma',
-                'TMessagesProj/jni/third_party/boost-regex',
-                'TMessagesProj/jni/third_party/boringssl',
-                'TMessagesProj/jni/third_party/lsplant',
-                'TMessagesProj/jni/third_party/shadowhook',
-                'TMessagesProj/jni/td'
+        def submodules = [
+            'TMessagesProj/jni/third_party/libvpx',
+            'TMessagesProj/jni/third_party/ffmpeg',
+            'TMessagesProj/jni/third_party/dav1d',
+            'TMessagesProj/jni/third_party/xiph/ogg',
+            'TMessagesProj/jni/third_party/xiph/opus',
+            'TMessagesProj/jni/third_party/xiph/opusfile',
+            'TMessagesProj/jni/third_party/openh264',
+            'TMessagesProj/jni/third_party/libyuv',
+            'TMessagesProj/jni/third_party/sqlite',
+            'TMessagesProj/jni/wallet-engine',
+            'TMessagesProj/jni/mtproto-engine',
+            'TMessagesProj/jni/third_party/libprisma',
+            'TMessagesProj/jni/third_party/boost-regex',
+            'TMessagesProj/jni/third_party/boringssl',
+            'TMessagesProj/jni/third_party/lsplant',
+            'TMessagesProj/jni/third_party/shadowhook',
+            'TMessagesProj/jni/td',
+        ]
+        def missing = submodules.findAll { path ->
+            def d = file("${rootDir}/${path}")
+            !d.exists() || d.listFiles({ File f -> f.name != '.git' } as FileFilter)?.length == 0
+        }
+        if (!missing.isEmpty()) {
+            nativeExec.exec {
+                workingDir rootDir
+                commandLine(['git', 'submodule', 'update', '--init', '--recursive'] + missing)
+            }
         }
         for (script in ['patch_dav1d.sh', 'patch_td.sh']) {
             nativeExec.exec {

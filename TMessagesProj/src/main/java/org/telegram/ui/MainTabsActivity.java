@@ -911,7 +911,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             SettingsActivity settingsActivity = new SettingsActivity(args);
             settingsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
             return settingsActivity;
-        } else if (position == POSITION_CHATS) {
+        } else if (position == positionChats()) {
             Bundle args = new Bundle();
             args.putBoolean("hasMainTabs", true);
             dialogsActivity = new DialogsActivity(args);

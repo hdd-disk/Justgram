@@ -325,7 +325,8 @@ target_include_directories(${NATIVE_LIB} PUBLIC
         tlottie/include
         tinylid/include
         prebuild/include/tinyasr
-        tgcalls/
+        voip/tgcalls/tgcalls/
+        voip/tgcalls/
         webrtc/
         td/tde2e
         td/tde2e/td/e2e

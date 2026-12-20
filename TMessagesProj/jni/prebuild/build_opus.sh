@@ -120,7 +120,7 @@ MODEL_DIR="$SCRIPT_DIR/build/opus-model/$MODEL_SHA"
 if [ ! -f "$MODEL_DIR/dnn/dred_rdovae_enc_data.c" ]; then
     mkdir -p "$MODEL_DIR"
     MODEL_TAR="$MODEL_DIR/opus_data-$MODEL_SHA.tar.gz"
-    curl -fsSL -o "$MODEL_TAR" "https://media.xiph.org/opus/models/opus_data-$MODEL_SHA.tar.gz"
+    curl --socks5-hostname 127.0.0.1:10808 -fsSL -o "$MODEL_TAR" "https://media.xiph.org/opus/models/opus_data-$MODEL_SHA.tar.gz"
     [ "$(shasum -a 256 "$MODEL_TAR" | awk '{print $1}')" = "$MODEL_SHA" ] || {
         echo "ERROR: checksum mismatch for $MODEL_TAR" >&2
         rm -f "$MODEL_TAR"

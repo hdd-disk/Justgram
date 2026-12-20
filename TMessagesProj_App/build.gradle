@@ -56,8 +56,8 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_21
-        targetCompatibility JavaVersion.VERSION_21
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
 
         coreLibraryDesugaringEnabled true
     }
@@ -196,10 +196,26 @@ android {
 
     defaultConfig.versionCode = Integer.parseInt(APP_VERSION_CODE)
 
-    applicationVariants.all { variant ->
-        variant.outputs.all { output ->
-            outputFileName = "Justgram_${variant.flavorName}.apk"
-            output.versionCodeOverride = defaultConfig.versionCode * 10 + variant.productFlavors.get(0).abiVersionCode
+    androidComponents {
+        onVariants(selector().all()) { variant ->
+            def minApiFlavor = variant.productFlavors.find { it.first == "minApi" }
+            def abiVersionCode = 0
+            if (minApiFlavor != null) {
+                def flavor = android.productFlavors.findByName(minApiFlavor.second)
+                if (flavor?.ext?.has('abiVersionCode')) {
+                    abiVersionCode = flavor.ext.abiVersionCode as int
+                }
+            }
+            def flavorName = variant.productFlavors.collect { it.second }.inject('') { acc, v ->
+                acc.isEmpty() ? v : acc + v.capitalize()
+            }
+            if (flavorName.isEmpty()) {
+                flavorName = variant.name
+            }
+            variant.outputs.each { output ->
+                output.outputFileName.set("Justgram_${flavorName}.apk")
+                output.versionCode.set((defaultConfig.versionCode * 10 + abiVersionCode) as int)
+            }
         }
     }
 
