@@ -30,10 +30,10 @@
 #include "pc/video_track.h"
 #include "sdk/android/native_api/jni/jvm.h"
 #include "modules/audio_device/include/audio_device_data_observer.h"
-#include "tgcalls/VideoCaptureInterface.h"
-#include "tgcalls/AudioFrame.h"
-#include "tgcalls/v2/InstanceV2Impl.h"
-#include "tgcalls/v2/InstanceV2ReferenceImpl.h"
+#include <tgcalls/tgcalls/VideoCaptureInterface.h>
+#include <tgcalls/tgcalls/AudioFrame.h>
+#include <tgcalls/tgcalls/v2/InstanceV2Impl.h>
+#include <tgcalls/tgcalls/v2/InstanceV2ReferenceImpl.h>
 
 #include "e2e_api.h"
 #include "CallAudioDeviceModule.h"

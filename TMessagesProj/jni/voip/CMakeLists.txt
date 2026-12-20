@@ -169,9 +169,9 @@ target_compile_definitions(tgcalls PUBLIC
 target_compile_definitions(tgcalls PRIVATE TGCALLS_ENABLE_OPUS_DRED=1)
 target_include_directories(tgcalls PUBLIC
         ./
+        voip/tgcalls/tgcalls
+        voip/tgcalls
         voip
-        tgcalls
-        tgcalls/tgcalls
         third_party/boringssl/include
         openssl/include
         voip/rnnoise/include
@@ -241,10 +241,10 @@ endif()
 
 #voipandroid
 add_library(voipandroid STATIC
-        tgcalls/tgcalls/platform/android/AndroidInterface.cpp
-        tgcalls/tgcalls/platform/android/VideoCameraCapturer.cpp
-        tgcalls/tgcalls/platform/android/AndroidContext.cpp
-        tgcalls/tgcalls/platform/android/VideoCapturerInterfaceImpl.cpp
+        voip/tgcalls/tgcalls/platform/android/AndroidInterface.cpp
+        voip/tgcalls/tgcalls/platform/android/VideoCameraCapturer.cpp
+        voip/tgcalls/tgcalls/platform/android/AndroidContext.cpp
+        voip/tgcalls/tgcalls/platform/android/VideoCapturerInterfaceImpl.cpp
         voip/org_telegram_messenger_voip_Instance.cpp
         voip/GroupBroadcastCoordinator.cpp
         voip/broadcast/BroadcastAudioClock.cpp
@@ -267,9 +267,9 @@ target_compile_definitions(voipandroid PUBLIC
         WEBRTC_HAVE_DCSCTP RTC_DISABLE_TRACE_EVENTS WEBRTC_OPUS_SUPPORT_120MS_PTIME=1 BWE_TEST_LOGGING_COMPILE_TIME_ENABLE=0 ABSL_ALLOCATOR_NOTHROW=1 WEBRTC_NS_FLOAT WEBRTC_WITHOUT_RUST WEBRTC_INCLUDE_INTERNAL_AUDIO_DEVICE HAVE_PTHREAD RTC_ENABLE_VP9 RTC_ENABLE_H265 WEBRTC_POSIX WEBRTC_LINUX WEBRTC_ANDROID WEBRTC_USE_H264 NDEBUG WEBRTC_HAVE_SCTP WEBRTC_APM_DEBUG_DUMP=0 WEBRTC_OPUS_VARIABLE_COMPLEXITY=0 HAVE_NETINET_IN_H HAVE_WEBRTC_VIDEO)
 target_include_directories(voipandroid PUBLIC
         ./
+        voip/tgcalls/tgcalls
+        voip/tgcalls
         voip
-        tgcalls
-        tgcalls/tgcalls
         rlottie/src/lottie
         third_party/boringssl/include
         openssl/include
