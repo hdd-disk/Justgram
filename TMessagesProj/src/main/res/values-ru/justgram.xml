@@ -35,6 +35,10 @@
 
     <string name="DevTools">Инструменты разработчика</string>
 
+    <string name="AppIconCat">Кот</string>
+    <string name="AppIconVi">VI</string>
+    <string name="AppIconVi2">VI</string>
+
     <string name="TelegramChannel">Канал</string>
     <string name="TelegramChat">Чат</string>
     <string name="FingerprintProtection">Защита от отпечатков</string>

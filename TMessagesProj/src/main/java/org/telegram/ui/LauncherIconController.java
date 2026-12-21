@@ -35,6 +35,9 @@ public class LauncherIconController {
 
     public enum LauncherIcon {
         DEFAULT("DefaultIcon", R.drawable.icon_background_sa, R.mipmap.icon_foreground_sa, R.string.AppIconDefault),
+        VI_TELEGRAM("VI2Icon", R.mipmap.icon_10_background_sa, R.mipmap.icon_foreground_sa, R.string.AppIconVi2),
+        CAT("CatIcon", R.drawable.icon_8_background_sa, R.drawable.icon_8_foreground_sa, R.string.AppIconCat),
+        VI("VIIcon", R.mipmap.icon_9_background_sa, R.mipmap.icon_9_foreground_sa, R.string.AppIconVi),
         VINTAGE("VintageIcon", R.drawable.icon_6_background_sa, R.mipmap.icon_6_foreground_sa, R.string.AppIconVintage),
         AQUA("AquaIcon", R.drawable.icon_4_background_sa, R.mipmap.icon_foreground_sa, R.string.AppIconAqua),
         PREMIUM("PremiumIcon", R.drawable.icon_3_background_sa, R.mipmap.icon_3_foreground_sa, R.string.AppIconPremium),

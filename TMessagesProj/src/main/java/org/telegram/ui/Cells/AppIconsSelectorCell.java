@@ -23,7 +23,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearSmoothScroller;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -54,25 +54,28 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
     public final static float ICONS_ROUND_RADIUS = 18;
 
     private List<LauncherIconController.LauncherIcon> availableIcons = new ArrayList<>();
-    private LinearLayoutManager linearLayoutManager;
+    private GridLayoutManager gridLayoutManager;
     private int currentAccount;
 
     public AppIconsSelectorCell(Context context, BaseFragment fragment, int currentAccount) {
         super(context);
         this.currentAccount = currentAccount;
-        setPadding(0, AndroidUtilities.dp(12), 0, AndroidUtilities.dp(12));
+        setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(12), AndroidUtilities.dp(12), AndroidUtilities.dp(12));
+        setNestedScrollingEnabled(false);
 
         setFocusable(false);
         setItemAnimator(null);
         setLayoutAnimation(null);
 
-        setLayoutManager(linearLayoutManager = new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
+        setLayoutManager(gridLayoutManager = new GridLayoutManager(context, 4));
         setAdapter(new Adapter() {
 
             @NonNull
             @Override
             public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-                return new RecyclerListView.Holder(new IconHolderView(parent.getContext()));
+                IconHolderView view = new IconHolderView(parent.getContext());
+                view.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                return new RecyclerListView.Holder(view);
             }
 
             @Override
@@ -92,20 +95,16 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
         addItemDecoration(new ItemDecoration() {
             @Override
             public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull State state) {
-                int pos = parent.getChildViewHolder(view).getAdapterPosition();
-                if (pos == 0) {
-                    outRect.left = AndroidUtilities.dp(18);
-                }
-                if (pos == getAdapter().getItemCount() - 1) {
-                    outRect.right = AndroidUtilities.dp(18);
-                } else {
-                    int itemCount = getAdapter().getItemCount();
-                    if (itemCount == 4) {
-                        outRect.right = (getWidth() - AndroidUtilities.dp(36) - AndroidUtilities.dp(58) * itemCount) / (itemCount - 1);
-                    } else {
-                        outRect.right = AndroidUtilities.dp(24);
-                    }
-                }
+                int spanCount = gridLayoutManager.getSpanCount();
+                int itemCount = state.getItemCount();
+                int pos = parent.getChildAdapterPosition(view);
+                int row = pos / spanCount;
+                int totalRows = (itemCount + spanCount - 1) / spanCount;
+                int halfGap = AndroidUtilities.dp(6);
+                outRect.left = halfGap;
+                outRect.right = halfGap;
+                outRect.top = row == 0 ? 0 : halfGap;
+                outRect.bottom = row == totalRows - 1 ? 0 : halfGap;
             }
         });
         setOnItemClickListener((view, position) -> {
@@ -132,7 +131,7 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
                 }
             };
             smoothScroller.setTargetPosition(position);
-            linearLayoutManager.startSmoothScroll(smoothScroller);
+            gridLayoutManager.startSmoothScroll(smoothScroller);
 
             LauncherIconController.setIcon(icon);
             holderView.setSelected(true, true);
@@ -161,13 +160,17 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
                 }
             }
         }
+        int columns = Math.max(1, (availableIcons.size() + 2) / 3);
+        if (gridLayoutManager.getSpanCount() != columns) {
+            gridLayoutManager.setSpanCount(columns);
+        }
         getAdapter().notifyDataSetChanged();
         invalidateItemDecorations();
 
         for (int i = 0; i < availableIcons.size(); i++) {
             LauncherIconController.LauncherIcon icon = availableIcons.get(i);
             if (LauncherIconController.isEnabled(icon)) {
-                linearLayoutManager.scrollToPositionWithOffset(i, AndroidUtilities.dp(16));
+                gridLayoutManager.scrollToPosition(i);
                 break;
             }
         }
