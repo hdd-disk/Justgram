@@ -68,7 +68,7 @@ public class M3SliderHelper {
 
     private static class State {
         // parentless on purpose: entries must not reference their key or they never get collected
-        final AnimatedFloat handleWidth = new AnimatedFloat(0f, null, 0L, 120L, CubicBezierInterpolator.DEFAULT);
+        final AnimatedFloat handleWidth = new AnimatedFloat(0f, (Runnable) null, 0L, 120L, CubicBezierInterpolator.DEFAULT);
         long lastUpdateTime = 0L;
         boolean wavy = false;
         boolean wavePlaying = false;
