@@ -241,6 +241,9 @@ public class Switch extends View implements Theme.Colorable {
     private void animateToCheckedState(boolean newCheckedState) {
         checkAnimator = ObjectAnimator.ofFloat(this, "progress", newCheckedState ? 1 : 0);
         checkAnimator.setDuration(200);
+        if (org.justgram.messenger.JustgramConfig.material3Switches) {
+            checkAnimator.setInterpolator(new android.view.animation.OvershootInterpolator(1.4f));
+        }
         checkAnimator.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
@@ -379,6 +382,11 @@ public class Switch extends View implements Theme.Colorable {
     @Override
     protected void onDraw(Canvas canvas) {
         if (getVisibility() != VISIBLE) {
+            return;
+        }
+
+        if (org.justgram.messenger.JustgramConfig.material3Switches) {
+            org.justgram.messenger.helpers.theme.M3SwitchHelper.draw(getMeasuredWidth(), getMeasuredHeight(), progress, isChecked, drawIconType, iconProgress, iconDrawable, animatorIconVisibility.getFloatValue(), trackColorKey, trackCheckedColorKey, thumbCheckedColorKey, resourcesProvider, canvas);
             return;
         }
 

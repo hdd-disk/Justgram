@@ -71,7 +71,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
 
         ScaleStateListAnimator.apply(this);
         if (!isSubButton) {
-            setOutlineProvider(ViewOutlineProviderImpl.BOUNDS_OVAL);
+            setOutlineProvider(org.justgram.messenger.helpers.theme.M3FabHelper.outlineProvider());
             setTranslationZ(dpf2(0.5f));
         }
 
@@ -210,7 +210,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
             } else {
                 themedBackgroundColor = color;
                 themedBackgroundPressedColor = pressedColor;
-                setBackground(themedBackground = Theme.createSimpleSelectorCircleDrawable(dp(48), color, pressedColor));
+                setBackground(themedBackground = org.justgram.messenger.helpers.theme.M3FabHelper.makeSelectorBackground(48, color, pressedColor));
             }
         }
     }

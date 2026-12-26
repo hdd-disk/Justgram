@@ -54,7 +54,7 @@ import org.telegram.ui.Stories.recorder.HintView2;
 public class TextCell extends FrameLayout implements Theme.Colorable {
 
     public final SimpleTextView textView;
-    private final SimpleTextView subtitleView;
+    public final SimpleTextView subtitleView;
     public final AnimatedTextView valueTextView;
     public final SimpleTextView valueSpoilersTextView;
     public final RLottieImageView imageView;
@@ -212,7 +212,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
             valueImageView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
         }
         if (checkBox != null) {
-            checkBox.measure(MeasureSpec.makeMeasureSpec(dp(37), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
+            checkBox.measure(MeasureSpec.makeMeasureSpec(dp(37), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(org.justgram.messenger.JustgramConfig.material3Switches ? 24 : 20), MeasureSpec.EXACTLY));
         }
         setMeasuredDimension(width, height + (needDivider ? 1 : 0));
     }
