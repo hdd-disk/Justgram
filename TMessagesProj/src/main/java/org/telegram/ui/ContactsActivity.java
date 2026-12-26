@@ -79,6 +79,7 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BackDrawable;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
+import org.justgram.messenger.helpers.theme.M3MainTabsHelper;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Adapters.ContactsAdapter;
@@ -224,8 +225,8 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         getContactsController().checkInviteText();
         getContactsController().reloadContactsStatusesMaybe(false);
 
-        additionNavigationBarHeight = (hasMainTabs && BottomNavigationBar.visible()) ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
-        additionFloatingButtonOffset = (hasMainTabs && BottomNavigationBar.visible()) ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
+        additionNavigationBarHeight = (hasMainTabs && BottomNavigationBar.visible()) ? dp(M3MainTabsHelper.getMainTabsHeightWithMargins()) : 0;
+        additionFloatingButtonOffset = (hasMainTabs && BottomNavigationBar.visible()) ? dp(M3MainTabsHelper.getMainTabsHeight() + M3MainTabsHelper.getMainTabsMargin()) : 0;
 
         return true;
     }
@@ -1401,8 +1402,8 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 
     private void checkUi_floatingButtonPosition() {
         if (floatingButton != null) {
-            additionNavigationBarHeight = (hasMainTabs && BottomNavigationBar.visible()) ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
-            additionFloatingButtonOffset = (hasMainTabs && BottomNavigationBar.visible()) ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
+            additionNavigationBarHeight = (hasMainTabs && BottomNavigationBar.visible()) ? dp(M3MainTabsHelper.getMainTabsHeightWithMargins()) : 0;
+            additionFloatingButtonOffset = (hasMainTabs && BottomNavigationBar.visible()) ? dp(M3MainTabsHelper.getMainTabsHeight() + M3MainTabsHelper.getMainTabsMargin()) : 0;
             floatingButton.setTranslationY(-navigationBarHeight - additionFloatingButtonOffset - additionalFloatingTranslation);
         }
     }

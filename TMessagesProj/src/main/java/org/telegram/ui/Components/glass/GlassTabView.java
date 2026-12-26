@@ -49,6 +49,8 @@ import org.telegram.ui.Components.RLottieImageView;
 import org.telegram.ui.Components.ScaleStateListAnimator;
 import org.telegram.ui.MainTabsLayout;
 
+import org.justgram.messenger.helpers.theme.M3MainTabsHelper;
+
 import me.vkryl.android.AnimatorUtils;
 import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
@@ -72,6 +74,8 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     private int colorSelectedText;
     private int colorDefault;
     private boolean usePremiumCounter;
+    public float inu_radiusOverride = -1;
+    public boolean inu_materialTabs;
 
     private TabAnimation tabAnimation;
     private TLRPC.TL_attachMenuBot tabAnimationBot;
@@ -152,17 +156,21 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     protected void dispatchDraw(@NonNull Canvas canvas) {
         final float viewWidth = hasVisualWidth ? visualWidth : getWidth();
         final float selectedFactor = hasGestureSelectedOverride ? gestureSelectedOverride : isSelectedAnimator.getFloatValue();
-        if (selectedFactor > 0 && !skipDrawSelector) {
+        if (selectedFactor > 0 && !skipDrawSelector && !inu_materialTabs) {
             final float alpha = AnimatorUtils.DECELERATE_INTERPOLATOR.getInterpolation(selectedFactor);
 
             paintCounterBackground.setColor(Theme.multAlpha(colorSelected, 0.09f * alpha));
             tmpRectF.set(0, 0, viewWidth, getHeight());
-            final float r = Math.min(tmpRectF.width(), tmpRectF.height()) / 2f;
+            final float r = inu_radiusOverride >= 0 ? inu_radiusOverride : Math.min(tmpRectF.width(), tmpRectF.height()) / 2f;
             final float s = lerp(0.6f, 1, selectedFactor) * MathUtils.clamp(attachScale, 0, 1);
             canvas.save();
             canvas.scale(s, s, tmpRectF.centerX(), tmpRectF.centerY());
             canvas.drawRoundRect(tmpRectF, r, r, paintCounterBackground);
             canvas.restore();
+        }
+
+        if (selectedFactor > 0 && !skipDrawSelector && inu_materialTabs) {
+            M3MainTabsHelper.drawIndicator(canvas, paintCounterBackground, viewWidth, colorSelected, selectedFactor);
         }
 
         final float hasCounter = (usePremiumCounter ? 1f : isHasCounterAnimator.getFloatValue()) * attachScale;
@@ -177,8 +185,8 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
             canvas.save();
 
             final float gap = dpf2(1.33f);
-            final float cx = viewWidth / 2f + dpf2(11);
-            final float cy = dpf2(10);
+            final float cx = viewWidth / 2f + dpf2(inu_materialTabs ? M3MainTabsHelper.BADGE_CENTER_X_OFFSET : 11);
+            final float cy = dpf2(inu_materialTabs ? M3MainTabsHelper.getBadgeCenterY() : 10);
             final float height = dpf2(16);
             final float width = Math.max(height, counter.getCurrentWidth() + dp(8));
             final float rOuter = dpf2(9.333f);
@@ -235,7 +243,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         isSelectedAnimator.setValue(selected, animated);
         checkPlayAnimation(animated);
 
-        textView.setTypeface(selected ? AndroidUtilities.getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_EXTRA_BOLD) : AndroidUtilities.bold());
+        textView.setTypeface(selected && !inu_materialTabs ? AndroidUtilities.getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_EXTRA_BOLD) : AndroidUtilities.bold());
     }
 
     public boolean isTabSelected() {
@@ -287,6 +295,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
         colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);
         applyColors();
+        M3MainTabsHelper.updateTabRipple(this, colorSelected);
         updateBottomTabsLayout();
         invalidate();
     }
@@ -509,9 +518,38 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         backupImageView.setForUserOrChat(user, avatarDrawable);
     }
 
+    public void inu_setMaterialTabs() {
+        inu_materialTabs = true;
+        updateBottomTabsLayout();
+        M3MainTabsHelper.applyTabRipple(this, colorSelected);
+    }
+
     public void updateBottomTabsLayout() {
         if (textView == null) return;
         textView.setVisibility(JustgramConfig.hideTabsSubtitles ? GONE : VISIBLE);
+        if (inu_materialTabs) {
+            final int iconSize = (int) M3MainTabsHelper.ICON_SIZE;
+            if (JustgramConfig.hideTabsSubtitles) {
+                if (backupImageView != null) {
+                    backupImageView.setRoundRadius(dp(iconSize / 2f));
+                    backupImageView.setLayoutParams(LayoutHelper.createFrame(iconSize, iconSize, Gravity.CENTER));
+                } else {
+                    imageView.setLayoutParams(LayoutHelper.createFrame(iconSize, iconSize, Gravity.CENTER));
+                }
+            } else {
+                final float iconTop = M3MainTabsHelper.getIconTopMargin();
+                if (backupImageView != null) {
+                    backupImageView.setRoundRadius(dp(iconSize / 2f));
+                    backupImageView.setLayoutParams(LayoutHelper.createFrame(iconSize, iconSize, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, iconTop, 0, 0));
+                } else {
+                    imageView.setLayoutParams(LayoutHelper.createFrame(iconSize, iconSize, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, iconTop, 0, 0));
+                }
+            }
+            if (!JustgramConfig.hideTabsSubtitles) {
+                textView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, M3MainTabsHelper.LABEL_HEIGHT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, M3MainTabsHelper.LABEL_TOP_MARGIN, 0, 0));
+            }
+            return;
+        }
         if (imageView != null) {
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) imageView.getLayoutParams();
             if (lp != null) {

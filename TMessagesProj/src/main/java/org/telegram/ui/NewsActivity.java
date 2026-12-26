@@ -80,6 +80,7 @@ import org.telegram.ui.ActionBar.BackDrawable;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
+import org.justgram.messenger.helpers.theme.M3MainTabsHelper;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Cells.FeedCategoriesCell;
 import org.telegram.ui.Cells.FeedItemCell;
@@ -566,7 +567,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         loadCategories();
         Bulletin.addDelegate(this, new Bulletin.Delegate() {
             @Override public int getBottomOffset(int tag) {
-                return navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS + (isInterestsButtonVisible() ? 60 : 0));
+                return navigationBarHeight + dp(M3MainTabsHelper.getMainTabsHeightWithMargins() + (isInterestsButtonVisible() ? 60 : 0));
             }
         });
         // [NEWS-SETTINGS] the tab the user left News on
@@ -1368,7 +1369,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
     }
 
     private int getListBottomPadding(int page) {
-        int padding = navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS + (isInterestsButtonVisible() ? 60 : 0));
+        int padding = navigationBarHeight + dp(M3MainTabsHelper.getMainTabsHeightWithMargins() + (isInterestsButtonVisible() ? 60 : 0));
         return page == SEARCH ? Math.max(padding, imeHeight) : padding;
     }
 
@@ -1432,7 +1433,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             saveInterestsButton.setCount(count, animated);
             saveInterestsPill.setContentDescription(label + ", " + count);
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) saveInterestsPill.getLayoutParams();
-            params.bottomMargin = navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS);
+            params.bottomMargin = navigationBarHeight + dp(M3MainTabsHelper.getMainTabsHeightWithMargins());
             saveInterestsPill.setLayoutParams(params);
         }
         for (int i = 0; i < feeds.length; i++) {
@@ -2202,7 +2203,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         int[] location = new int[2];
         fragmentView.getLocationInWindow(location);
         int insetTop = location[1] + getHeaderHeight();
-        int insetBottom = fragmentView.getRootView().getHeight() - location[1] - fragmentView.getHeight() + navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS);
+        int insetBottom = fragmentView.getRootView().getHeight() - location[1] - fragmentView.getHeight() + navigationBarHeight + dp(M3MainTabsHelper.getMainTabsHeightWithMargins());
         int width = cell.getWidth();
         // [NEWS-PREVIEW] 8dp margins at the sides; a taller post moves with a drag (setMoveScrimScrollable), not shrunk to fit.
         float scale = (width - dp(16)) / (float) width;
@@ -2663,7 +2664,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         int[] location = new int[2];
         fragmentView.getLocationInWindow(location);
         int insetTop = location[1] + getHeaderHeight();
-        int insetBottom = fragmentView.getRootView().getHeight() - location[1] - fragmentView.getHeight() + navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS);
+        int insetBottom = fragmentView.getRootView().getHeight() - location[1] - fragmentView.getHeight() + navigationBarHeight + dp(M3MainTabsHelper.getMainTabsHeightWithMargins());
         int available = fragmentView.getRootView().getHeight() - insetTop - insetBottom;
         int width = cell.getWidth(), height = cell.getHeight();
         float scale = Math.min((width - dp(16)) / (float) width, (available - menuHeight - dp(16)) / (float) height); // [NEWS-PREVIEW] the most of the screen: 8dp margins

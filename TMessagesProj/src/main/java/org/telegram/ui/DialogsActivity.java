@@ -163,6 +163,7 @@ import org.telegram.ui.ActionBar.INavigationLayout;
 import org.telegram.ui.ActionBar.MenuDrawable;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
+import org.justgram.messenger.helpers.theme.M3MainTabsHelper;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Adapters.DialogsAdapter;
@@ -2892,8 +2893,8 @@ rightFragmentOffset = -lerp(-scrollOffset + (dp(!rightFragmentTransitionIsOpen &
         }
 
         BirthdayController.getInstance(currentAccount).check();
-        additionNavigationBarHeight = (hasMainTabs && BottomNavigationBar.visible()) ? dp(MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
-        additionFloatingButtonOffset = (hasMainTabs && BottomNavigationBar.visible()) ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
+        additionNavigationBarHeight = (hasMainTabs && BottomNavigationBar.visible()) ? dp(M3MainTabsHelper.getMainTabsHeightWithMargins()) : 0;
+        additionFloatingButtonOffset = (hasMainTabs && BottomNavigationBar.visible()) ? dp(M3MainTabsHelper.getMainTabsHeight() + M3MainTabsHelper.getMainTabsMargin()) : 0;
 
         return true;
     }
@@ -8917,8 +8918,8 @@ rightFragmentOffset = -lerp(-scrollOffset + (dp(!rightFragmentTransitionIsOpen &
     }
 
     private void updateFloatingButtonOffset() {
-        additionNavigationBarHeight = (hasMainTabs && BottomNavigationBar.visible()) ? dp(MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
-        additionFloatingButtonOffset = (hasMainTabs && BottomNavigationBar.visible()) ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
+        additionNavigationBarHeight = (hasMainTabs && BottomNavigationBar.visible()) ? dp(M3MainTabsHelper.getMainTabsHeightWithMargins()) : 0;
+        additionFloatingButtonOffset = (hasMainTabs && BottomNavigationBar.visible()) ? dp(M3MainTabsHelper.getMainTabsHeight() + M3MainTabsHelper.getMainTabsMargin()) : 0;
         final float top = -navigationBarHeight - additionFloatingButtonOffset - additionalFloatingTranslation;
         final float baseTranslationY = top
             - floatingButtonPanOffset;
@@ -14205,8 +14206,8 @@ rightFragmentOffset = -lerp(-scrollOffset + (dp(!rightFragmentTransitionIsOpen &
 
         if (BitwiseUtils.hasFlag(flags, GlassEngine.FLAG_INVALIDATED_POSITIONS)) {
             final int additionalList = dp(48);
-            final int mainTabBottom = fragmentView.getMeasuredHeight() - navigationBarHeight - dp(DialogsActivity.MAIN_TABS_MARGIN);
-            final int mainTabTop = mainTabBottom - dp(DialogsActivity.MAIN_TABS_HEIGHT);
+            final int mainTabBottom = fragmentView.getMeasuredHeight() - M3MainTabsHelper.getMainTabsBottomOffset(navigationBarHeight);
+            final int mainTabTop = mainTabBottom - M3MainTabsHelper.getMainTabsBlurHeight(navigationBarHeight);
 
             final int actionBarHeight = actionBar.getMeasuredHeight()
                 + dp(DialogsActivity.SEARCH_FIELD_HEIGHT)

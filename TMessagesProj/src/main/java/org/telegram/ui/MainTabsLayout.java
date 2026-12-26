@@ -58,6 +58,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
     private static final int[] PASS_PADDINGS_DP = {16, 8, 4};
 
     private int maxWidthPx;
+    public boolean inu_materialTabs;
 
     public void setMaxWidth(int maxWidthPx) {
         if (this.maxWidthPx != maxWidthPx) {
@@ -140,6 +141,18 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
             for (int a = 0, N = getChildCount(); a < N; a++) {
                 tabsTextWidthWithMargin[a] += growP * tabsWeight[a];
+            }
+        }
+
+        if (inu_materialTabs) {
+            final int equalWidth = maxTotalWidthForTabs / Math.max(1, visibleChildCount);
+            int remainder = maxTotalWidthForTabs - equalWidth * visibleChildCount;
+            for (int a = 0, N = getChildCount(); a < N; a++) {
+                if (!isViewVisible(getChildAt(a))) {
+                    tabsTextWidthWithMargin[a] = 0;
+                    continue;
+                }
+                tabsTextWidthWithMargin[a] = equalWidth + (remainder-- > 0 ? 1 : 0);
             }
         }
 
@@ -463,7 +476,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
         @Override
         public boolean needLongPress(float x, float y) {
-            return true;
+            return !inu_materialTabs;
         }
 
         @Override
