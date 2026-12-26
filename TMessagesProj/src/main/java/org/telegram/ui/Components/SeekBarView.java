@@ -74,25 +74,25 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
     private final SeekBarAccessibilityDelegate seekBarAccessibilityDelegate;
 
     private Paint innerPaint1;
-    private Paint outerPaint1;
+    public Paint outerPaint1;
     private int thumbSize;
-    private int selectorWidth;
-    private int thumbX;
-    private AnimatedFloat animatedThumbX = new AnimatedFloat(this, 0, 60, CubicBezierInterpolator.EASE_OUT);
+    public int selectorWidth;
+    public int thumbX;
+    public AnimatedFloat animatedThumbX = new AnimatedFloat(this, 0, 60, CubicBezierInterpolator.EASE_OUT);
     private int thumbDX;
     private float progressToSet = -100;
-    private float minProgress = -1;
+    public float minProgress = -1;
     private boolean pressed, pressedDelayed;
     public SeekBarViewDelegate delegate;
     private boolean reportChanges;
-    private float bufferedProgress;
+    public float bufferedProgress;
     private Drawable hoverDrawable;
     private long lastUpdateTime;
     private float currentRadius;
     private int[] pressedState = new int[]{android.R.attr.state_enabled, android.R.attr.state_pressed};
-    private float transitionProgress = 1f;
-    private int transitionThumbX;
-    private int separatorsCount;
+    public float transitionProgress = 1f;
+    public int transitionThumbX;
+    public int separatorsCount;
     private int lineWidthDp = 3;
 
     private boolean twoSided;
@@ -368,7 +368,8 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
         }
         if (separatorsCount > 1) {
             int value = Math.round((separatorsCount - 1) * progress);
-            if (!stop && value != lastValue) {
+            if (!stop && value != lastValue && org.justgram.messenger.helpers.theme.M3SliderHelper.shouldVibrateAtTick(
+                    value, separatorsCount, getMeasuredWidth() - selectorWidth)) {
                 AndroidUtilities.vibrateCursor(this);
             }
             lastValue = value;
@@ -455,6 +456,9 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
 
     @Override
     protected void onDraw(Canvas canvas) {
+        if (org.justgram.messenger.helpers.theme.M3SliderHelper.drawSeekBar(this, canvas)) {
+            return;
+        }
         int thumbX = this.thumbX;
         if (!twoSided && separatorsCount > 1) {
             float step = (getMeasuredWidth() - selectorWidth) / ((float) separatorsCount - 1f);
@@ -553,7 +557,7 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
         }
     }
 
-    private ArrayList<Pair<Float, CharSequence>> timestamps;
+    public ArrayList<Pair<Float, CharSequence>> timestamps;
     private CharSequence lastCaption;
     private long lastDuration;
 
@@ -913,7 +917,7 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
         return seekBarAccessibilityDelegate;
     }
 
-    private int getThemedColor(int key) {
+    public int getThemedColor(int key) {
         return Theme.getColor(key, resourcesProvider);
     }
 }

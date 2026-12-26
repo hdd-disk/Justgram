@@ -25,32 +25,32 @@ public class SlideChooseView extends View {
 
     private Paint paint;
     private Paint linePaint;
-    private TextPaint textPaint;
+    public TextPaint textPaint;
     private int lastDash;
 
-    private int circleSize;
-    private int gapSize;
-    private int sideSide;
-    private int lineSize;
+    public int circleSize;
+    public int gapSize;
+    public int sideSide;
+    public int lineSize;
 
-    private int dashedFrom = -1;
+    public int dashedFrom = -1;
 
-    private boolean moving;
+    public boolean moving;
     private boolean startMoving;
     private float xTouchDown;
     private float yTouchDown;
 
     private int startMovingPreset;
 
-    private String[] optionsStr;
-    private int[] optionsSizes;
-    private Drawable[] leftDrawables;
+    public String[] optionsStr;
+    public int[] optionsSizes;
+    public Drawable[] leftDrawables;
 
     private int selectedIndex;
-    private int minIndex = Integer.MIN_VALUE;
+    public int minIndex = Integer.MIN_VALUE;
     private float selectedIndexTouch;
-    private AnimatedFloat selectedIndexAnimatedHolder = new AnimatedFloat(this, 120, CubicBezierInterpolator.DEFAULT);
-    private AnimatedFloat movingAnimatedHolder = new AnimatedFloat(this, 150, CubicBezierInterpolator.DEFAULT);
+    public AnimatedFloat selectedIndexAnimatedHolder = new AnimatedFloat(this, 120, CubicBezierInterpolator.DEFAULT);
+    public AnimatedFloat movingAnimatedHolder = new AnimatedFloat(this, 150, CubicBezierInterpolator.DEFAULT);
 
     private Callback callback;
     private final Theme.ResourcesProvider resourcesProvider;
@@ -219,6 +219,9 @@ public class SlideChooseView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
+        if (org.justgram.messenger.helpers.theme.M3SliderHelper.drawSlideChoose(this, canvas)) {
+            return;
+        }
         float selectedIndexAnimated = selectedIndexAnimatedHolder.set(selectedIndex);
         float movingAnimated = movingAnimatedHolder.set(moving ? 1 : 0);
         int cy = getMeasuredHeight() / 2 + AndroidUtilities.dp(11);
@@ -307,7 +310,7 @@ public class SlideChooseView extends View {
         return selectedIndex;
     }
 
-    private int getThemedColor(int key) {
+    public int getThemedColor(int key) {
         return Theme.getColor(key, resourcesProvider);
     }
 

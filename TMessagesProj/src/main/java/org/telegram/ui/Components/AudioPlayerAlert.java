@@ -644,6 +644,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             }
         };
         seekBarView.setLineWidth(4);
+        org.justgram.messenger.helpers.theme.M3SliderHelper.setWavyPlaying(seekBarView, !MediaController.getInstance().isMessagePaused(), false);
         seekBarView.setDelegate(new SeekBarView.SeekBarViewDelegate() {
             @Override
             public void onSeekBarDrag(boolean stop, float progress) {
@@ -2289,6 +2290,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             updateProgress(messageObject, !sameMessageObject);
             updateCover(messageObject, !sameMessageObject);
 
+            org.justgram.messenger.helpers.theme.M3SliderHelper.setWavyPlaying(seekBarView, !MediaController.getInstance().isMessagePaused(), true);
             if (MediaController.getInstance().isMessagePaused()) {
                 playPauseDrawable.setPause(false);
                 playButton.setContentDescription(LocaleController.getString(R.string.AccActionPlay));
