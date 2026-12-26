@@ -25,6 +25,19 @@ public class JustgramConfig {
     public static int chatListTitleMode = 0;
     public static String chatListTitleCustom = "";
 
+    public static boolean material3Switches = false;
+    public static boolean material3Sliders = false;
+    public static boolean material3Fabs = true;
+    public static boolean m3SectionsStyle = false;
+    public static boolean material3Avatars = false;
+    public static boolean materialProfileActions = false;
+    public static boolean m3NavigationAnimation = false;
+    public static boolean m3BottomTabs = false;
+    public static final int PREDICTIVE_BACK_OFF = 0;
+    public static final int PREDICTIVE_BACK_STOCK = 1;
+    public static final int PREDICTIVE_BACK_MATERIAL3 = 2;
+    public static int predictiveBackMode = PREDICTIVE_BACK_MATERIAL3;
+
     public static boolean hideAskQuestion = true;
     public static boolean hideTelegramFaq = true;
     public static boolean hideTelegramFeatures = true;
@@ -81,6 +94,15 @@ public class JustgramConfig {
             confirmLinks = preferences.getBoolean("confirmLinks", true);
             chatListTitleMode = preferences.getInt("chatListTitleMode", 0);
             chatListTitleCustom = preferences.getString("chatListTitleCustom", "");
+            material3Switches = preferences.getBoolean("material3Switches", false);
+            material3Sliders = preferences.getBoolean("material3Sliders", false);
+            material3Fabs = preferences.getBoolean("material3Fabs", true);
+            m3SectionsStyle = preferences.getBoolean("m3SectionsStyle", false);
+            material3Avatars = preferences.getBoolean("material3Avatars", false);
+            materialProfileActions = preferences.getBoolean("materialProfileActions", false);
+            m3NavigationAnimation = preferences.getBoolean("m3NavigationAnimation", false);
+            m3BottomTabs = preferences.getBoolean("m3BottomTabs", false);
+            predictiveBackMode = preferences.getInt("predictiveBackMode", PREDICTIVE_BACK_MATERIAL3);
             final boolean irritantsInitialized = preferences.getBoolean("irritantsInitialized", false);
             if (irritantsInitialized) {
                 hideAskQuestion = preferences.getBoolean("hideAskQuestion", true);
@@ -135,6 +157,15 @@ public class JustgramConfig {
             editor.putBoolean("confirmLinks", confirmLinks);
             editor.putInt("chatListTitleMode", chatListTitleMode);
             editor.putString("chatListTitleCustom", chatListTitleCustom);
+            editor.putBoolean("material3Switches", material3Switches);
+            editor.putBoolean("material3Sliders", material3Sliders);
+            editor.putBoolean("material3Fabs", material3Fabs);
+            editor.putBoolean("m3SectionsStyle", m3SectionsStyle);
+            editor.putBoolean("material3Avatars", material3Avatars);
+            editor.putBoolean("materialProfileActions", materialProfileActions);
+            editor.putBoolean("m3NavigationAnimation", m3NavigationAnimation);
+            editor.putBoolean("m3BottomTabs", m3BottomTabs);
+            editor.putInt("predictiveBackMode", predictiveBackMode);
             editor.putBoolean("irritantsInitialized", true);
             editor.putBoolean("hideAskQuestion", hideAskQuestion);
             editor.putBoolean("hideTelegramFaq", hideTelegramFaq);

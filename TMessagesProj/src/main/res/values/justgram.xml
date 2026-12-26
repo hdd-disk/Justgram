@@ -49,6 +49,19 @@
     <string name="HideBottomTabsSubtitles">Hide bottom tabs subtitles</string>
     <string name="LiquidGlassOpacity">Liquid Glass Opacity</string>
     <string name="SeparateHeaders">Separate Headers</string>
+    <string name="MD3Settings">Material Design 3</string>
+    <string name="MD3Switches">Switches</string>
+    <string name="MD3Sliders">Sliders</string>
+    <string name="MD3Fabs">Floating buttons</string>
+    <string name="MD3Sections">List items</string>
+    <string name="MD3Avatars">Avatars</string>
+    <string name="MD3BottomTabs">Bottom tabs</string>
+    <string name="MD3ProfileActions">Profile actions</string>
+    <string name="MD3NavigationAnimation">Navigation animation</string>
+    <string name="PredictiveBack">Predictive back</string>
+    <string name="PredictiveBackOff">Off</string>
+    <string name="PredictiveBackStock">Stock</string>
+    <string name="PredictiveBackMaterial3">Material 3</string>
 
     <string name="AdaptiveChatTitle">Adaptive chat title</string>
     <string name="HideCallButton">Hide call button in direct messages</string>
