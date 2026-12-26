@@ -71,6 +71,7 @@ public class ProfileActionsView extends View {
 
     private int activeCount = 0;
     private final int targetHeight;
+    private final boolean inu_materialLayout;
     private float currentHeight = 0;
 
     private OnActionClickListener onActionClickListener = null;
@@ -133,7 +134,8 @@ public class ProfileActionsView extends View {
         top = dpf2(8);
         textPadding = dpf2(4);
 
-        this.targetHeight = (int) (targetHeight - ypadding - top);
+        inu_materialLayout = org.justgram.messenger.helpers.profile.ProfileHelper.useMaterialProfileActions();
+        this.targetHeight = (int) (targetHeight - top - (inu_materialLayout ? 0 : ypadding));
 
         setBackgroundColor(0);
 
@@ -207,12 +209,11 @@ public class ProfileActionsView extends View {
         int w = getMeasuredWidth();
         if (w <= 0) return;
 
-        float betweenPadding = xpadding / 2f;
-        float width = (w - betweenPadding * Math.max(0, activeCount - 1) - xpadding * 2f) / Math.max(1, activeCount);
+        float width = getItemWidth();
 
         this.radialGradient = new RadialGradient(
                 width / 2f,
-                targetHeight / 2f,
+                inu_materialLayout ? getRoundRadius() : targetHeight / 2f,
                 hasColorById ? width * 0.65f : 1f,
                 Theme.multAlpha(color, 0.8f),
                 color,
@@ -225,7 +226,7 @@ public class ProfileActionsView extends View {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         setMeasuredDimension(
                 MeasureSpec.getSize(widthMeasureSpec),
-                MeasureSpec.makeMeasureSpec((int) (targetHeight + top + ypadding), MeasureSpec.EXACTLY)
+                MeasureSpec.makeMeasureSpec((int) (targetHeight + top + (inu_materialLayout ? 0 : ypadding)), MeasureSpec.EXACTLY)
         );
     }
 
@@ -238,7 +239,25 @@ public class ProfileActionsView extends View {
     private float getItemWidth() {
         int w = getMeasuredWidth();
         float betweenPadding = xpadding / 2f;
-        return (w - betweenPadding * (activeCount - 1) - xpadding * 2f) / activeCount;
+        int itemCount = Math.max(1, inu_materialLayout ? Math.max(4, activeCount) : activeCount);
+        float width = (w - betweenPadding * (itemCount - 1) - xpadding * 2f) / itemCount;
+        return inu_materialLayout ? Math.min(width, dpf2(112)) : width;
+    }
+
+    private float inu_getItemsLeft(float width) {
+        if (!inu_materialLayout) {
+            return xpadding;
+        }
+        float betweenPadding = xpadding / 2f;
+        float itemsWidth = width * activeCount + betweenPadding * Math.max(0, activeCount - 1);
+        return (getMeasuredWidth() - itemsWidth) / 2f;
+    }
+
+    private void inu_setActionBackgroundRect(RectF out, RectF actionRect) {
+        out.set(actionRect);
+        if (inu_materialLayout) {
+            out.bottom = Math.min(out.bottom, out.top + getRoundRadius() * 2f);
+        }
     }
 
     @Override
@@ -253,7 +272,7 @@ public class ProfileActionsView extends View {
             canvas.clipRect(0f, 0f, getMeasuredWidth(), bottom);
         }
 
-        float height = Math.max(0f, currentHeight - ypadding - top);
+        float height = Math.max(0f, currentHeight - (inu_materialLayout ? 0 : ypadding) - top);
 
         if (height <= 0f) {
             hideUnusedGlass();
@@ -262,7 +281,7 @@ public class ProfileActionsView extends View {
 
         final float betweenPadding = xpadding / 2f;
         final float width = getItemWidth();
-        float left = xpadding;
+        float left = inu_getItemsLeft(width);
         float r = getRoundRadius();
 
         Action newFirstAction = null, newLastAction = null;
@@ -298,10 +317,10 @@ public class ProfileActionsView extends View {
             if (action.isDeleted) {
                 continue;
             }
-            AndroidUtilities.rectTmp.set(action.rect);
+            inu_setActionBackgroundRect(AndroidUtilities.rectTmp, action.rect);
             AndroidUtilities.rectTmp.inset(
-                action.rect.width() / 2.0f * (1.0f - action.getScale()),
-                action.rect.height() / 2.0f * (1.0f - action.getScale())
+                AndroidUtilities.rectTmp.width() / 2.0f * (1.0f - action.getScale()),
+                AndroidUtilities.rectTmp.height() / 2.0f * (1.0f - action.getScale())
             );
             if (glassFactory != null) {
                 drawGlass(canvas, AndroidUtilities.rectTmp, r, action.getAlpha() * alphaFraction1);
@@ -353,7 +372,9 @@ public class ProfileActionsView extends View {
 
         action.text.setMaxWidth(action.rect.width() - dp(2));
         action.textScale = action.text.getLineCount() >= 3 ? 0.75f : action.text.getLineCount() >= 2 ? 0.85f : 1.0f;
-        final float drawableTop = Math.max(0, (targetHeight - action.text.getHeight() * action.textScale) / 3f + dpf2(1.33f));
+        final float drawableTop = inu_materialLayout
+            ? top + getRoundRadius() - drawableR
+            : Math.max(0, (targetHeight - action.text.getHeight() * action.textScale) / 3f + dpf2(1.33f));
         action.setBounds(
             (int) (cx - drawableR),
             (int) (drawableTop),
@@ -375,9 +396,13 @@ public class ProfileActionsView extends View {
         final float useFilledWhiteIcon = !isButtonColorLight ? 1 : MathUtils.clamp((parentExpanded - 0.75f) / 0.25f, 0, 1);
 
         final int textColor = ColorUtils.blendARGB(Color.BLACK, Color.WHITE, useFilledWhiteIcon);
-        if (lastColorFilter == null || lastColorFilterColor != textColor) {
-            lastColorFilterColor = textColor;
-            lastColorFilter = new PorterDuffColorFilter(textColor, PorterDuff.Mode.SRC_IN);
+        final boolean useMaterialFilledIcon = inu_materialLayout && isButtonColorLight;
+        final int iconColor = useMaterialFilledIcon
+            ? ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhiteBlueIcon), Color.WHITE, useFilledWhiteIcon)
+            : textColor;
+        if (lastColorFilter == null || lastColorFilterColor != iconColor) {
+            lastColorFilterColor = iconColor;
+            lastColorFilter = new PorterDuffColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
         }
 
         canvas.save();
@@ -390,7 +415,9 @@ public class ProfileActionsView extends View {
 
         updateBounds(action);
 
-        final float textY = action.bounds.bottom + action.bounds.top - action.text.getHeight() * action.textScale / 2.0f - dp(4.66f);
+        final float textY = inu_materialLayout
+            ? top + getRoundRadius() * 2f + textPadding
+            : action.bounds.bottom + action.bounds.top - action.text.getHeight() * action.textScale / 2.0f - dp(4.66f);
         canvas.save();
         canvas.scale(action.textScale, action.textScale, cx, textY + action.text.getHeight() * action.textScale / 2.0f);
         action.text.draw(canvas, cx - action.text.getWidth() / 2f, textY, textColor, alpha);
@@ -404,8 +431,8 @@ public class ProfileActionsView extends View {
             canvas.scale(action.iconScale, action.iconScale, action.bounds.centerX(), action.bounds.centerY());
         }
         if (!isAnimatingCallAction || action.key != KEY_CALL) {
-            final float outlineAlpha = (1f - useFilledWhiteIcon) * alpha;
-            final float filledAlpha = useFilledWhiteIcon * alpha;
+            final float outlineAlpha = (useMaterialFilledIcon ? 0f : 1f - useFilledWhiteIcon) * alpha;
+            final float filledAlpha = (useMaterialFilledIcon ? 1f : useFilledWhiteIcon) * alpha;
             if (action.drawableAnimated != null) {
                 if (action.key == KEY_NOTIFICATION) {
                     drawActionDrawable(canvas, action.drawableOutline, outlineAlpha);
@@ -461,7 +488,8 @@ public class ProfileActionsView extends View {
         }
 
         if (action.loadingDrawable != null) {
-            action.loadingDrawable.setBounds(action.rect);
+            inu_setActionBackgroundRect(AndroidUtilities.rectTmp, action.rect);
+            action.loadingDrawable.setBounds(AndroidUtilities.rectTmp);
             action.loadingDrawable.setRadii(getRoundRadius());
             action.loadingDrawable.setAlpha((int) (0xFF * alpha));
             action.loadingDrawable.draw(canvas);
@@ -469,7 +497,7 @@ public class ProfileActionsView extends View {
     }
 
     public float getRoundRadius() {
-        return dp(16);
+        return dp(inu_materialLayout ? 26 : 16);
     }
 
     private Action hit = null;
@@ -900,7 +928,7 @@ public class ProfileActionsView extends View {
             int c = actions.size();
             final float betweenPadding = xpadding / 2f;
             final float width = getItemWidth();
-            float left = xpadding;
+            float left = inu_getItemsLeft(width);
 
             for (int i = 0; i < c; i++) {
                 Action action = actions.get(i);
@@ -914,7 +942,7 @@ public class ProfileActionsView extends View {
 
             updateBounds(callAction);
 
-            float callAnimateEndY = maxBottom - targetHeight - ypadding - top
+            float callAnimateEndY = maxBottom - targetHeight - (inu_materialLayout ? 0 : ypadding) - top
                     + callAction.bounds.centerY()
                     - callView.getMeasuredHeight() / 2f
                     - callAnimateFromY;
@@ -986,8 +1014,8 @@ public class ProfileActionsView extends View {
         }
 
         public void setText(CharSequence cs) {
-            this.text = new Text(cs, 11, AndroidUtilities.bold())
-                .multiline(3)
+            this.text = new Text(cs, inu_materialLayout ? 13 : 11, AndroidUtilities.bold())
+                .multiline(inu_materialLayout ? 2 : 3)
                 .align(Layout.Alignment.ALIGN_CENTER);
         }
 

@@ -426,6 +426,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private FrameLayout avatarContainer;
     private FrameLayout avatarContainer2;
     private ProfileActionsView actionsView;
+    private boolean inu_materialProfileActions = org.justgram.messenger.helpers.profile.ProfileHelper.useMaterialProfileActions();
+    private int inu_profileActionsHeight = inu_materialProfileActions ? 94 : 74;
     private MessagesController.SavedMusicList savedMusicList;
     private ProfileMusicView musicView;
     private ProfileBalanceView balanceView;
@@ -3140,6 +3142,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public View createView(Context context) {
+        inu_materialProfileActions = org.justgram.messenger.helpers.profile.ProfileHelper.useMaterialProfileActions();
+        inu_profileActionsHeight = inu_materialProfileActions ? 94 : 74;
         Theme.createProfileResources(context);
         Theme.createChatResources(context, false);
         BaseFragment lastFragment = parentLayout.getLastFragment();
@@ -4504,7 +4508,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
             });
 
-            actionsView = new ProfileActionsView(context, dp(74));
+            actionsView = new ProfileActionsView(context, dp(inu_profileActionsHeight));
             setActionsMode();
             updateNotifications(false);
 
@@ -6112,7 +6116,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             avatarsViewPager.setChatInfo(chatInfo);
         }
         avatarContainer2.addView(avatarsViewPager);
-        avatarContainer2.addView(avatarsBlurView, LayoutHelper.createFrame(-1, 74 + 64));
+        avatarContainer2.addView(avatarsBlurView, LayoutHelper.createFrame(-1, inu_profileActionsHeight + 64));
         avatarContainer2.addView(overlaysView);
         if (actionsView != null) {
             avatarContainer2.addView(actionsView, LayoutHelper.createFrame(-1, -1));
@@ -6917,7 +6921,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int getActionsExtraHeight(boolean withPills) {
         if (userId != 0 && imageUpdater != null && !myProfile)
             return 0;
-        return dp(74 + (withPills && (hasMusic || hasBalance) ? 25 : 0));
+        return dp(inu_profileActionsHeight + (withPills && (hasMusic || hasBalance) ? 25 : 0));
     }
 
     private int getHeaderExtraHeight() {
@@ -12468,18 +12472,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             return;
         }
         final int newTop = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
-        actionsView.isOpeningLayout = openAnimationInProgress;
+        final int actionsHeight = dp(inu_profileActionsHeight);
+        actionsView.isOpeningLayout = openAnimationInProgress || org.justgram.messenger.helpers.profile.ProfileHelper.reduceMotion();
 
         if (openAnimationInProgress && playProfileAnimation == 2 && avatarContainer != null) {
             float vh = avatarContainer.getHeight() * avatarContainer.getScaleY();
             actionsView.clipHeight = avatarContainer.getY() + vh;
             actionsView.setAlpha(avatarAnimationProgress);
-            actionsView.updatePosition(listView.getMeasuredWidth(), dp(74));
+            actionsView.updatePosition(listView.getMeasuredWidth() + dp(inu_materialProfileActions && (hasMusic || hasBalance) ? 25 : 0), actionsHeight);
         } else {
             actionsView.clipHeight = -1;
-            float bottom = extraHeight + newTop - dp(hasMusic || hasBalance ? 25 : 0);
-            float height = Math.min(dp(74), bottom - newTop);
-            actionsView.updatePosition(bottom - height, height);
+            float bottom = extraHeight + newTop - dp(!inu_materialProfileActions && (hasMusic || hasBalance) ? 25 : 0);
+            float height = Math.min(actionsHeight, bottom - newTop);
+            actionsView.updatePosition(bottom - height + org.justgram.messenger.helpers.profile.ProfileHelper.expandedActionsOffset(playProfileAnimation, avatarAnimationProgress, currentExpandAnimatorValue, openAnimationInProgress), height);
         }
 
         if (callToActionItem != null && callToActionItem.getTag() != null) {
@@ -12498,22 +12503,23 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             return;
         }
         final int newTop = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
+        final int actionsHeight = dp(inu_profileActionsHeight);
 //        musicView.isOpeningLayout = openAnimationInProgress;
 
         if (openAnimationInProgress && playProfileAnimation == 2 && avatarContainer != null) {
 //            float vh = avatarContainer.getHeight() * avatarContainer.getScaleY();
 //            musicView.clipHeight = avatarContainer.getY() + vh;
             musicView.setAlpha(avatarAnimationProgress);
-            musicView.updatePosition(listView.getMeasuredWidth() + dp(74), getActionsExtraHeight() - dp(74));
+            musicView.updatePosition(listView.getMeasuredWidth() + (inu_materialProfileActions ? dp(6) : actionsHeight), getActionsExtraHeight() - actionsHeight);
         } else {
             if (openAnimationInProgress) {
                 musicView.setAlpha(avatarAnimationProgress);
             }
 
 //            musicView.clipHeight = -1;
-            float bottom = extraHeight + newTop + dp(74);
+            float bottom = extraHeight + newTop + (inu_materialProfileActions ? 0 : actionsHeight);
             float height = Math.min(getActionsExtraHeight(), bottom - newTop);
-            musicView.updatePosition(bottom - height, height - dp(74));
+            musicView.updatePosition(bottom - height + dp(inu_materialProfileActions ? 6 : 0) + org.justgram.messenger.helpers.profile.ProfileHelper.expandedActionsOffset(playProfileAnimation, avatarAnimationProgress, currentExpandAnimatorValue, openAnimationInProgress), height - actionsHeight);
         }
     }
 

@@ -2190,9 +2190,18 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
 
             public ImageView imageView;
             public TextView textView;
+            private final boolean inu_material = org.justgram.messenger.helpers.profile.ProfileHelper.useMaterialProfileActions();
+            private final View inu_backgroundView;
 
             public Button(Context context) {
                 super(context);
+
+                inu_backgroundView = inu_material ? new View(context) : this;
+                if (inu_material) {
+                    addView(inu_backgroundView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 52, Gravity.TOP));
+                }
+                final int inu_radius = inu_material ? 26 : 16;
+                inu_backgroundView.setBackground(Theme.createRadSelectorDrawable(0, 0x10FFFFFF, inu_radius, inu_radius));
 
                 imageView = new ImageView(context);
                 imageView.setScaleType(ImageView.ScaleType.CENTER);
@@ -2229,9 +2238,10 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 if (available <= 0 || TextUtils.isEmpty(text)) return;
                 final LayoutParams lp = (LayoutParams) textView.getLayoutParams();
                 final TextPaint paint = new TextPaint(textView.getPaint());
-                paint.setTextSize(dp(12));
+                final int inu_textSize = inu_material ? 13 : 12;
+                paint.setTextSize(dp(inu_textSize));
                 final float width = paint.measureText(text, 0, text.length());
-                float size = 12;
+                float size = inu_textSize;
                 int lines = 1;
                 if (width > available) {
                     paint.setTextSize(dp(11));
@@ -2247,7 +2257,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                         size = 11;
                         lines = 2;
                     } else {
-                        size = Math.max(8, 12f * available / width);
+                        size = Math.max(8, (float) inu_textSize * available / width);
                     }
                 }
                 textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size);
@@ -2255,8 +2265,8 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 textView.setSingleLine(lines == 1);
                 textView.setLineSpacing(0, lines == 2 ? 0.85f : 1f);
                 textView.setIncludeFontPadding(lines != 2);
-                lp.topMargin = dp(lines == 2 ? 29 : 35);
-                ((LayoutParams) imageView.getLayoutParams()).topMargin = dp(lines == 2 ? 4 : 8);
+                lp.topMargin = dp(inu_material ? 56 : lines == 2 ? 29 : 35);
+                ((LayoutParams) imageView.getLayoutParams()).topMargin = dp(inu_material ? 14 : lines == 2 ? 4 : 8);
             }
         }
 
@@ -2329,8 +2339,15 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                     if (!currentPage.is(PAGE_INFO)) return false;
                     return super.dispatchTouchEvent(ev);
                 }
+
+                @Override
+                protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                    org.justgram.messenger.helpers.profile.ProfileHelper.applyMaterialActionsLayout(this, MeasureSpec.getSize(widthMeasureSpec));
+                    super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+                }
             };
             buttonsLayout.setOrientation(LinearLayout.HORIZONTAL);
+            buttonsLayout.setGravity(Gravity.CENTER_HORIZONTAL);
             buttons = new Button[3];
             for (int i = 0; i < buttons.length; ++i) {
                 buttons[i] = new Button(context);
@@ -2348,13 +2365,11 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                         buttons[i].setOnClickListener(onShareClick);
                         break;
                 }
-                buttons[i].setBackground(Theme.createRadSelectorDrawable(0, 0x10FFFFFF, 16, 16));
                 ScaleStateListAnimator.apply(buttons[i], .075f, 1.5f);
                 buttonsLayout.addView(buttons[i], LayoutHelper.createLinear(0, 56, 1, Gravity.FILL, 0, 0, i != buttons.length - 1 ? 11 : 0, 0));
             }
             colorButton = new Button(context);
             colorButton.set(R.drawable.filled_card_color, getString(R.string.WalletGiftApplyColor), false);
-            colorButton.setBackground(Theme.createRadSelectorDrawable(0, 0x10FFFFFF, 16, 16));
             ScaleStateListAnimator.apply(colorButton, .075f, 1.5f);
             colorButton.setVisibility(View.GONE);
             buttonsLayout.addView(colorButton, 1, LayoutHelper.createLinear(0, 56, 1, Gravity.FILL, 0, 0, 11, 0));
@@ -3243,8 +3258,8 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                     final Button btn = i < buttons.length ? buttons[i] : colorButton;
                     final float bcx = btn.getX() + btn.getWidth() / 2.0f;
                     final int color = backgroundColors[Utilities.clamp(Math.round(bcx / getWidth() * (backgroundColors.length - 1)), backgroundColors.length - 1, 0)];
-                    if (Theme.setSelectorDrawableColor(btn.getBackground(), color, false)) {
-                        btn.invalidate();
+                    if (Theme.setSelectorDrawableColor(btn.inu_backgroundView.getBackground(), color, false)) {
+                        btn.inu_backgroundView.invalidate();
                     }
                 }
 
