@@ -664,7 +664,6 @@ public class DataUsage2Activity extends BaseFragment {
                         break;
                     case VIEW_TYPE_HEADER:
                         view = new HeaderCell(getContext());
-                        ThemeBind.backgroundColor(view, Theme.key_windowBackgroundWhite, ListView.this.resourcesProvider);
                         break;
                     case VIEW_TYPE_RESET_BUTTON:
                         TextCell textCell = new TextCell(getContext());
@@ -709,6 +708,10 @@ public class DataUsage2Activity extends BaseFragment {
                     Cell cell = (Cell) holder.itemView;
                     cell.set(item.imageColorTop, item.imageColorBottom, item.imageResId, item.text, item.valueText, position + 1 < getItemCount() && itemInners.get(position + 1).viewType == viewType);
                     cell.setArrow(item.pad || item.index < 0 || item.index < segments.length && segments[item.index].size <= 0 ? null : collapsed[item.index]);
+                    if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+                        final ItemInner inu_next = position + 1 < getItemCount() ? itemInners.get(position + 1) : null;
+                        org.justgram.messenger.helpers.theme.M3SectionsHelper.markMerged(cell, item.imageResId == 0, inu_next != null && inu_next.viewType == VIEW_TYPE_SECTION && inu_next.imageResId == 0);
+                    }
                 } else if (viewType == VIEW_TYPE_SEPARATOR) {
                     TextInfoPrivacyCell view = (TextInfoPrivacyCell) holder.itemView;
                     view.setText(item.text);

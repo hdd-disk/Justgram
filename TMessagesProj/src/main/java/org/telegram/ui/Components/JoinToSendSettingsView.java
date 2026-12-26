@@ -4,6 +4,7 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Canvas;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -204,11 +205,28 @@ public class JoinToSendSettingsView extends LinearLayout {
         int y = 0;
         if (joinToSendCell.getVisibility() == View.VISIBLE) {
             joinHeaderCell.layout(0, y, r - l, y += joinHeaderCell.getMeasuredHeight());
-            joinToSendCell.layout(0, y, r - l, y += joinToSendCell.getMeasuredHeight());
+            final MarginLayoutParams inu_toSendLp = (MarginLayoutParams) joinToSendCell.getLayoutParams();
+            joinToSendCell.layout(inu_toSendLp.leftMargin, y, r - l - inu_toSendLp.rightMargin, y += joinToSendCell.getMeasuredHeight());
         }
-        joinRequestCell.layout(0, y, r - l, y += joinRequestCell.getMeasuredHeight());
+        final MarginLayoutParams inu_requestLp = (MarginLayoutParams) joinRequestCell.getLayoutParams();
+        joinRequestCell.layout(inu_requestLp.leftMargin, y, r - l - inu_requestLp.rightMargin, y += joinRequestCell.getMeasuredHeight());
         joinToSendInfoCell.layout(0, y, r - l, y + joinToSendInfoCell.getMeasuredHeight());
         joinRequestInfoCell.layout(0, y, r - l, y + joinRequestInfoCell.getMeasuredHeight());
+    }
+
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        org.justgram.messenger.helpers.theme.M3SectionsHelper.drawOwnSectionsBackgrounds(canvas, this);
+        super.dispatchDraw(canvas);
+    }
+
+    @Override
+    protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
+        canvas.save();
+        org.justgram.messenger.helpers.theme.M3SectionsHelper.clipOwnSectionChild(canvas, this, child);
+        final boolean r = super.drawChild(canvas, child, drawingTime);
+        canvas.restore();
+        return r;
     }
 
     private final int MAXSPEC = MeasureSpec.makeMeasureSpec(999999, MeasureSpec.AT_MOST);

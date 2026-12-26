@@ -147,6 +147,9 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
     public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView recyclerView, @NonNull RecyclerView.State state) {
         if (!isSectionItem(view)) return;
         outRect.left = outRect.right = padding;
+        if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+            org.justgram.messenger.helpers.theme.M3SectionsHelper.augmentItemOffsets(outRect, recyclerView, view);
+        }
         final RecyclerView.ViewHolder holder = recyclerView.getChildViewHolder(view);
         final RecyclerView.Adapter adapter = recyclerView.getAdapter();
         if (holder == null || adapter == null) return;
@@ -160,6 +163,11 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
     public void onDraw(@NonNull Canvas canvas, @NonNull RecyclerView recyclerView, @NonNull RecyclerView.State state) {
         if (recyclerView != parent) return;
         updateBackgroundColor();
+        if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+            if (drawBackground) canvas.drawRect(0.0f, 0.0f, parent.getWidth(), parent.getHeight(), backgroundPaint);
+            org.justgram.messenger.helpers.theme.M3SectionsHelper.drawSectionsBackgrounds(canvas, parent);
+            return;
+        }
         if (!drawBackground) {
             drawSectionsBackgrounds(canvas);
             return;
@@ -199,7 +207,8 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
         try {
             canvas.clipRect(position);
             capturingSections = true;
-            drawSectionsBackgrounds(canvas);
+            if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) org.justgram.messenger.helpers.theme.M3SectionsHelper.drawSectionsBackgrounds(canvas, parent);
+            else drawSectionsBackgrounds(canvas);
         } finally {
             capturingSections = false;
             canvas.restore();
@@ -687,7 +696,7 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
 
     @Override
     public void onDrawOver(@NonNull Canvas canvas, @NonNull RecyclerView recyclerView, @NonNull RecyclerView.State state) {
-        if (recyclerView != parent || radius <= 0.0f || ownCorners) return;
+        if (recyclerView != parent || radius <= 0.0f || ownCorners || org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) return;
         updateBackgroundColor();
         ensureBitmaps();
         final int saveCount = clipOutContentAboveTops(canvas);

@@ -578,6 +578,7 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
             anotherExampleIcon.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider), PorterDuff.Mode.SRC_IN));
             anotherExampleText.setTextColor(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider));
             anotherExample.setBackground(Theme.createRadSelectorDrawable(Theme.multAlpha(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider), .10f), dp(8), dp(8)));
+            org.justgram.messenger.helpers.theme.M3SectionsHelper.styleTranslateHeader(this, resourcesProvider);
         }
         @Override
         public void addColorKeys(HashSet<Integer> colors) {
@@ -699,7 +700,7 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
             this.resourcesProvider = resourcesProvider;
 
             setClipToPadding(false);
-            setPadding(dp(20), 0, dp(20), dp(16));
+            setPadding(dp(20), org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() ? dp(16) : 0, dp(20), dp(16));
 
             shortTextView = new SpoilersTextView(context) {
                 private GradientClip clip = new GradientClip();

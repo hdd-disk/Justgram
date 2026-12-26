@@ -2539,10 +2539,13 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
 
         @Override
         protected void dispatchDraw(Canvas canvas) {
-            DrawableUtils.setBounds(drawable, rtl(dp(64) / 2), getMeasuredHeight() / 2f, Gravity.CENTER);
+            final boolean m3 = org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled();
+            final int iconCenter = m3 ? dp(31) : dp(64) / 2;
+            final int textInset = m3 ? dp(60) : dp(64 + 7);
+            DrawableUtils.setBounds(drawable, rtl(iconCenter), getMeasuredHeight() / 2f, Gravity.CENTER);
             drawable.draw(canvas);
-            buttonText.ellipsize(getMeasuredWidth() - dp(64 + 7 + 100) - (lock != null ? lock.getIntrinsicWidth() + dp(8) : 0));
-            float textX = LocaleController.isRTL ? getMeasuredWidth() - buttonText.getWidth() - dp(64 + 7) : dp(64 + 7);
+            buttonText.ellipsize(getMeasuredWidth() - (m3 ? textInset + dp(100) : dp(64 + 7 + 100)) - (lock != null ? lock.getIntrinsicWidth() + dp(8) : 0));
+            float textX = LocaleController.isRTL ? getMeasuredWidth() - buttonText.getWidth() - textInset : textInset;
             buttonText.draw(canvas, textX, getMeasuredHeight() / 2f);
             if (lock != null) {
                 int x = (int) (textX + buttonText.getWidth() + dp(6));

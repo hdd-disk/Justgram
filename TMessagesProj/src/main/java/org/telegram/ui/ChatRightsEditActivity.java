@@ -1923,6 +1923,9 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
                 case VIEW_TYPE_HEADER_CELL:
                     view = new HeaderCell(mContext, Theme.key_windowBackgroundWhiteBlueHeader, 21, 15, true);
                     ThemeBind.backgroundColor(view, Theme.key_windowBackgroundWhite);
+                    if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+                        org.justgram.messenger.helpers.theme.M3SectionsHelper.styleHeaderCell((HeaderCell) view);
+                    }
                     break;
                 case VIEW_TYPE_EXPANDABLE_SWITCH:
                 case VIEW_TYPE_SWITCH_CELL:

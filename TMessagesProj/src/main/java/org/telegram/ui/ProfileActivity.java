@@ -1346,7 +1346,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         @Override
         public Paint getPaint(String paintKey) {
-            if (contentLight > 0f && Theme.key_paint_divider.equals(paintKey)) {
+            if (contentLight > 0f && Theme.key_paint_divider.equals(paintKey) && Theme.dividerPaint.getAlpha() > 0) {
                 contentDividerPaint.setColor(getContentColor(Theme.key_divider));
                 return contentDividerPaint;
             }

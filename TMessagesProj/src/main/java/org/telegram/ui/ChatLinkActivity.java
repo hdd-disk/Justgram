@@ -993,6 +993,7 @@ public class ChatLinkActivity extends BaseFragment implements NotificationCenter
                             return true;
                         }
                     };
+                    org.justgram.messenger.helpers.theme.M3SectionsHelper.setupOwnSections(joinToSendSettings, joinToSendSettings);
                     break;
                 case 3:
                 default:

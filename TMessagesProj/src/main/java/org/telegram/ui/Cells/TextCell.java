@@ -62,9 +62,10 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
     private ImageView valueImageView;
     public int leftPadding;
     private boolean needDivider;
-    public int offsetFromImage = 71;
-    public int heightDp = 50;
+    public int offsetFromImage = org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() ? 60 : 71;
+    public int heightDp = org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() ? 56 : 50;
     public int imageLeft = 21;
+    public int inu_m3IconSize = 22;
     private boolean inDialogs;
     private boolean prioritizeTitleOverValue;
     private Theme.ResourcesProvider resourcesProvider;
@@ -117,7 +118,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
         valueTextView.setTextSize(dp(16));
         valueTextView.setGravity(LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT);
         valueTextView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        valueTextView.setTranslationY(dp(-2));
+        valueTextView.setTranslationY(org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() ? 0 : dp(-2));
         addView(valueTextView);
 
         valueSpoilersTextView = new SimpleTextView(context);
@@ -206,7 +207,21 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
             subtitleView.measure(MeasureSpec.makeMeasureSpec(width - dp(71 + leftPadding) - valueWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
         }
         if (imageView.getVisibility() == VISIBLE) {
+            if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+                imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                if (imageView.getBackground() instanceof SettingsActivity.SettingCell.Background) {
+                    imageView.setPadding(dp(7), dp(7), dp(7), dp(7));
+                    final int iconMeasureSpec = MeasureSpec.makeMeasureSpec(dp(36), MeasureSpec.EXACTLY);
+                    imageView.measure(iconMeasureSpec, iconMeasureSpec);
+                } else {
+                    imageView.setPadding(0, 0, 0, 0);
+                    final boolean autoSizeLottie = inu_m3IconSize == 22 && imageView.getDrawable() instanceof RLottieDrawable;
+                    final int iconMeasureSpec = MeasureSpec.makeMeasureSpec(dp(autoSizeLottie ? 48 : inu_m3IconSize), autoSizeLottie ? MeasureSpec.AT_MOST : MeasureSpec.EXACTLY);
+                    imageView.measure(iconMeasureSpec, iconMeasureSpec);
+                }
+            } else {
             imageView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
+            }
         }
         if (valueImageView.getVisibility() == VISIBLE) {
             valueImageView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
@@ -269,7 +284,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
         } else {
             viewLeft = dp(imageView.getVisibility() == VISIBLE ? offsetFromImage : leftPadding);
         }
-        if (subtitleView.getVisibility() == View.VISIBLE) {
+        if (subtitleView.getVisibility() == View.VISIBLE && (!org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() || subtitleView.getTextHeight() > 0)) {
             int margin = heightDp > 50 ? 4 : 2;
             viewTop = (height - textView.getTextHeight() - subtitleView.getTextHeight() - dp(margin)) / 2 + dp(1);
             textView.layout(viewLeft, viewTop, viewLeft + textView.getMeasuredWidth(), viewTop + textView.getMeasuredHeight());
@@ -277,11 +292,19 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
             subtitleView.layout(viewLeft, viewTop, viewLeft + subtitleView.getMeasuredWidth(), viewTop + subtitleView.getMeasuredHeight());
         } else {
             viewTop = (height - textView.getTextHeight()) / 2 + dp(1);
+            if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+                viewTop = (height - textView.getMeasuredHeight()) / 2;
+            }
             textView.layout(viewLeft, viewTop, viewLeft + textView.getMeasuredWidth(), viewTop + textView.getMeasuredHeight());
         }
         if (imageView.getVisibility() == VISIBLE) {
             viewTop = dp(heightDp > 50 ? 0 : 2) + (height - imageView.getMeasuredHeight()) / 2 - imageView.getPaddingTop() + dp(1);
-            viewLeft = !LocaleController.isRTL ? dp(imageLeft) : width - imageView.getMeasuredWidth() - dp(imageLeft);
+            if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+                viewTop = (height - imageView.getMeasuredHeight()) / 2;
+            }
+            final boolean inu_colorful = imageView.getBackground() instanceof SettingsActivity.SettingCell.Background;
+            final int inu_imageLeft = org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() && (inu_colorful || imageLeft == 21) ? (inu_colorful ? 16 : 21) : imageLeft;
+            viewLeft = !LocaleController.isRTL ? dp(inu_imageLeft) : width - imageView.getMeasuredWidth() - dp(inu_imageLeft);
             imageView.layout(viewLeft, viewTop, viewLeft + imageView.getMeasuredWidth(), viewTop + imageView.getMeasuredHeight());
         }
 
@@ -692,6 +715,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
         drawable.setColor(colorTop, colorBottom);
         drawable.setDrawBorder(border);
         imageView.setBackground(drawable);
+        org.justgram.messenger.helpers.theme.M3SectionsHelper.applyTextCellColorfulIcon(imageView, colorTop, colorBottom, drawable);
     }
 
     public void setTextAndCheck(CharSequence text, boolean checked, boolean divider) {
@@ -902,6 +926,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
     }
 
     protected int getOffsetFromImage(boolean colourful) {
+        if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) return colourful ? 70 : 60;
         if (compactLayout) {
             return colourful ? 52 : 58;
         }

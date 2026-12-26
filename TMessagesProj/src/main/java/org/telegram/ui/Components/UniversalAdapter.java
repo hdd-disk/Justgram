@@ -633,6 +633,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
     }
 
     private boolean hasDivider(int position) {
+        if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() && listView != null && listView.hasSections()) return false;
         UItem item = getItem(position);
         UItem nextItem = getItem(position + 1);
         return item != null && !item.hideDivider && nextItem != null && !(JustgramConfig.sectionsSeparatedHeaders && isHeader(nextItem.viewType)) && isShadow(nextItem.viewType) == isShadow(item.viewType);
@@ -646,6 +647,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
     }
 
     public static boolean isShadow(int viewType) {
+        if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() && org.justgram.messenger.helpers.theme.M3SectionsHelper.isHeaderViewType(viewType)) return true;
         if (viewType >= UItem.factoryViewTypeStartsWith) {
             UItem.UItemFactory<?> factory = UItem.findFactory(viewType);
             return factory != null && factory.isShadow();
@@ -671,6 +673,13 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
         final int viewType = holder.getItemViewType();
         final boolean divider = hasDivider(position);
         updateColors(holder);
+        if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+            org.justgram.messenger.helpers.theme.M3SectionsHelper.markMerged(
+                holder.itemView,
+                item.pad > 0,
+                nextItem != null && nextItem.pad > 0
+            );
+        }
         if (viewType >= UItem.factoryViewTypeStartsWith) {
             UItem.UItemFactory<?> factory = UItem.findFactory(viewType);
             if (factory != null) {
@@ -682,6 +691,9 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
             case VIEW_TYPE_LARGE_HEADER:
                 ((HeaderCell) holder.itemView).setText(item.text);
                 ((HeaderCell) holder.itemView).setEnabled(item.enabled, true);
+                if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() && listView != null && listView.hasSections()) {
+                    org.justgram.messenger.helpers.theme.M3SectionsHelper.styleHeaderCell((HeaderCell) holder.itemView);
+                }
                 break;
             case VIEW_TYPE_ANIMATED_HEADER:
                 HeaderCell animatedHeaderCell = (HeaderCell) holder.itemView;
@@ -845,7 +857,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                 if (viewType == VIEW_TYPE_SHADOW || viewType == VIEW_TYPE_LARGE_SHADOW) {
                     TextInfoPrivacyCell cell2 = (TextInfoPrivacyCell) holder.itemView;
                     if (TextUtils.isEmpty(item.text)) {
-                        cell2.setFixedSize(viewType == VIEW_TYPE_LARGE_SHADOW ? 220 : 12);
+                        cell2.setFixedSize(viewType == VIEW_TYPE_LARGE_SHADOW ? 220 : org.justgram.messenger.helpers.theme.M3SectionsHelper.shadowHeightDp(nextItem, 12));
                         cell2.setText("");
                     } else {
                         cell2.setFixedSize(0);
@@ -1268,6 +1280,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                 viewType == VIEW_TYPE_ICON_TEXT_CHECK ||
                 viewType == VIEW_TYPE_RIGHT_ICON_TEXT ||
                 viewType == VIEW_TYPE_CHECK ||
+                viewType == VIEW_TYPE_CHECKRIPPLE ||
                 viewType == VIEW_TYPE_RADIO ||
                 viewType == VIEW_TYPE_RADIO_2 ||
                 viewType == VIEW_TYPE_FILTER_CHAT ||

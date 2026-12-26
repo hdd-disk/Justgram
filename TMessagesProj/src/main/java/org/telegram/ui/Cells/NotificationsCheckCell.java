@@ -43,7 +43,7 @@ public class NotificationsCheckCell extends FrameLayout {
     @SuppressWarnings("FieldCanBeLocal")
     private ImageView imageView;
     private Switch checkBox;
-    private boolean needDivider;
+    public boolean needDivider;
     private boolean drawLine = true;
     private boolean isMultiline;
     private int currentHeight;
@@ -276,7 +276,7 @@ public class NotificationsCheckCell extends FrameLayout {
         if (drawLine) {
             int x = LocaleController.isRTL ? dp(76) : getMeasuredWidth() - dp(76) - 1;
             int y = (getMeasuredHeight() - dp(22)) / 2;
-            canvas.drawRect(x, y, x + 2, y + dp(22), Theme.dividerPaint);
+            canvas.drawRect(x, y, x + 2, y + dp(22), org.justgram.messenger.helpers.theme.M3SectionsHelper.getSplitDividerPaint(resourcesProvider));
         }
     }
 

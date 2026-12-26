@@ -311,7 +311,9 @@ public class LogoutActivity extends BaseFragment {
             switch (viewType) {
                 case 0: {
                     view = new HeaderCell(mContext);
-                    ThemeBind.backgroundColor(view, Theme.key_windowBackgroundWhite);
+                    if (!org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+                        ThemeBind.backgroundColor(view, Theme.key_windowBackgroundWhite);
+                    }
                     break;
                 }
                 case 1: {

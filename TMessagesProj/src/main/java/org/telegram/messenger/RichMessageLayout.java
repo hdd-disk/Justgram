@@ -10315,7 +10315,7 @@ public class RichMessageLayout {
             @Override
             public PreviewView createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
                 final PreviewView cell = new PreviewView(context, currentAccount, resourcesProvider);
-                cell.setPadding(dp(20), 0, dp(20), dp(16));
+                cell.setPadding(dp(20), org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() ? dp(16) : 0, dp(20), dp(16));
                 return cell;
             }
 

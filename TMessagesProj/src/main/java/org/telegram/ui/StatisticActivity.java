@@ -1221,6 +1221,7 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
                 };
                 headerCell.setWillNotDraw(false);
                 headerCell.setPadding(headerCell.getPaddingLeft(), dp(16), headerCell.getRight(), dp(16));
+                org.justgram.messenger.helpers.theme.M3SectionsHelper.markMerged(headerCell, false, true);
                 v = headerCell;
             } else if (viewType == 14) {
                 v = new OverviewCell(parent.getContext(), isMegagroup ? 2 : 4);

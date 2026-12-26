@@ -420,6 +420,13 @@ public class LiteModeSettingsActivity extends BaseFragment {
                 final boolean divider = position + 1 < items.size() && items.get(position + 1).viewType != VIEW_TYPE_INFO;
                 SwitchCell switchCell = (SwitchCell) holder.itemView;
                 switchCell.set(item, divider);
+                if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+                    org.justgram.messenger.helpers.theme.M3SectionsHelper.markMerged(
+                        switchCell,
+                        viewType == VIEW_TYPE_CHECKBOX,
+                        position + 1 < items.size() && items.get(position + 1).viewType == VIEW_TYPE_CHECKBOX
+                    );
+                }
             } else if (viewType == VIEW_TYPE_SWITCH2) {
                 TextCell textCell = (TextCell) holder.itemView;
                 if (item.type == SWITCH_TYPE_SMOOTH_TRANSITIONS) {
@@ -657,7 +664,7 @@ public class LiteModeSettingsActivity extends BaseFragment {
             if (LocaleController.isRTL) {
                 if (needLine) {
                     float x = dp(19 + 37 + 19);
-                    canvas.drawRect(x - dp(0.66f), (getMeasuredHeight() - dp(20)) / 2f, x, (getMeasuredHeight() + dp(20)) / 2f, Theme.dividerPaint);
+                    canvas.drawRect(x - dp(0.66f), (getMeasuredHeight() - dp(20)) / 2f, x, (getMeasuredHeight() + dp(20)) / 2f, org.justgram.messenger.helpers.theme.M3SectionsHelper.getSplitDividerPaint(null));
                 }
                 if (needDivider) {
                     canvas.drawLine(getMeasuredWidth() - dp(64) + (textView.getTranslationX() < 0 ? dp(-32) : 0), getMeasuredHeight() - 1, 0, getMeasuredHeight() - 1, Theme.dividerPaint);
@@ -665,7 +672,7 @@ public class LiteModeSettingsActivity extends BaseFragment {
             } else {
                 if (needLine) {
                     float x = getMeasuredWidth() - dp(19 + 37 + 19);
-                    canvas.drawRect(x - dp(0.66f), (getMeasuredHeight() - dp(20)) / 2f, x, (getMeasuredHeight() + dp(20)) / 2f, Theme.dividerPaint);
+                    canvas.drawRect(x - dp(0.66f), (getMeasuredHeight() - dp(20)) / 2f, x, (getMeasuredHeight() + dp(20)) / 2f, org.justgram.messenger.helpers.theme.M3SectionsHelper.getSplitDividerPaint(null));
                 }
                 if (needDivider) {
                     canvas.drawLine(dp(64) + textView.getTranslationX(), getMeasuredHeight() - 1, getMeasuredWidth(), getMeasuredHeight() - 1, Theme.dividerPaint);

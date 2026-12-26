@@ -121,7 +121,7 @@ public class TextSettingsCell extends FrameLayout {
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), AndroidUtilities.dp(50) + (needDivider ? 1 : 0));
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), AndroidUtilities.dp(org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() ? 56 : 50) + (needDivider ? 1 : 0));
 
         int availableWidth = getMeasuredWidth() - getPaddingLeft() - getPaddingRight() - AndroidUtilities.dp(34);
         int width = betterLayout ? availableWidth : availableWidth / 2;
@@ -130,7 +130,10 @@ public class TextSettingsCell extends FrameLayout {
         }
 
         if (imageView.getVisibility() == VISIBLE) {
-            if (imageViewIsColorful) {
+            if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() && !imageViewIsColorful) {
+                int size = AndroidUtilities.dp(22);
+                imageView.measure(MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY));
+            } else if (imageViewIsColorful) {
                 imageView.measure(MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(28), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(28), MeasureSpec.EXACTLY));
             } else {
                 imageView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.AT_MOST));
@@ -252,10 +255,12 @@ public class TextSettingsCell extends FrameLayout {
             ThemeBind.colorFilter(imageView, Theme.key_windowBackgroundWhiteGrayIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
             imageView.setBackground(null);
             imageView.setVisibility(VISIBLE);
+            MarginLayoutParams imageParams = (MarginLayoutParams) imageView.getLayoutParams();
+            imageParams.leftMargin = imageParams.rightMargin = AndroidUtilities.dp(org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() ? 21 : 16);
             if (LocaleController.isRTL) {
-                params.rightMargin = AndroidUtilities.dp(58);
+                params.rightMargin = AndroidUtilities.dp(org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() ? 60 : 58);
             } else {
-                params.leftMargin = AndroidUtilities.dp(58);
+                params.leftMargin = AndroidUtilities.dp(org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() ? 60 : 58);
             }
         }
     }

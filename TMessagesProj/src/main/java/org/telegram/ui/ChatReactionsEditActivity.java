@@ -120,7 +120,7 @@ public class ChatReactionsEditActivity extends BaseFragment implements Notificat
         HeaderCell headerCell = new HeaderCell(context);
         headerCell.setText(LocaleController.getString(R.string.AvailableReactions));
 
-        contorlsLayout = new LinearLayout(context);
+        contorlsLayout = new org.justgram.messenger.helpers.theme.SectionRowsLinearLayout(context);
         contorlsLayout.setOrientation(LinearLayout.VERTICAL);
         contorlsLayout.setClickable(true);
         allReactions = new RadioCell(context);
@@ -165,13 +165,17 @@ public class ChatReactionsEditActivity extends BaseFragment implements Notificat
                         return new RecyclerListView.Holder(infoCell);
                     }
                     case TYPE_HEADER: {
-                        return new RecyclerListView.Holder(new HeaderCell(context, 23));
+                        final HeaderCell inu_headerCell = new HeaderCell(context, org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled() ? 20 : 23);
+                        org.justgram.messenger.helpers.theme.M3SectionsHelper.styleHeaderCell(inu_headerCell);
+                        return new RecyclerListView.Holder(inu_headerCell);
                     }
                     case TYPE_CONTROLS_CONTAINER:
                         FrameLayout frameLayout = new FrameLayout(context);
                         AndroidUtilities.removeFromParent(contorlsLayout);
                         frameLayout.addView(contorlsLayout);
                         frameLayout.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                        org.justgram.messenger.helpers.theme.M3SectionsHelper.setupOwnSections(frameLayout, contorlsLayout);
+
                         return new RecyclerListView.Holder(frameLayout);
 
                 }

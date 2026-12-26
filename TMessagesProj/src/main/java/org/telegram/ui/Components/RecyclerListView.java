@@ -217,7 +217,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     protected Consumer<Canvas> selectorTransformer;
 
-    protected final Theme.ResourcesProvider resourcesProvider;
+    public final Theme.ResourcesProvider resourcesProvider;
 
     private boolean accessibilityEnabled = true;
 
@@ -2730,7 +2730,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     }
 
     private void drawSelector(Canvas canvas) {
-        if (sectionsItemDecoration != null) {
+        if (sectionsItemDecoration != null || hasSections() && org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
             canvas.save();
             clipChild(canvas, selectorView);
             selectorDrawable.draw(canvas);
@@ -2744,14 +2744,34 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     @Override
     public boolean drawChild(Canvas canvas, View child, long drawingTime) {
-        if (sectionsItemDecoration != null && !ignoreClipChild) {
+        final boolean inu_m3 = hasSections() && org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled();
+        final int inu_oldDividerAlpha = inu_m3 ? Theme.dividerPaint.getAlpha() : 0;
+        if (inu_m3) Theme.dividerPaint.setAlpha(0);
+        final Paint inu_providerDivider = inu_m3 && resourcesProvider != null ? resourcesProvider.getPaint(Theme.key_paint_divider) : null;
+        final int inu_oldProviderDividerAlpha = inu_providerDivider != null ? inu_providerDivider.getAlpha() : 0;
+        if (inu_providerDivider != null) inu_providerDivider.setAlpha(0);
+        final boolean r;
+        if ((sectionsItemDecoration != null || inu_m3) && !ignoreClipChild) {
             canvas.save();
             clipChild(canvas, child);
-            boolean r = super.drawChild(canvas, child, drawingTime);
+            r = super.drawChild(canvas, child, drawingTime);
             canvas.restore();
-            return r;
         } else {
-            return super.drawChild(canvas, child, drawingTime);
+            r = super.drawChild(canvas, child, drawingTime);
+        }
+        if (inu_m3) Theme.dividerPaint.setAlpha(inu_oldDividerAlpha);
+        if (inu_providerDivider != null) inu_providerDivider.setAlpha(inu_oldProviderDividerAlpha);
+        return r;
+    }
+
+    @Override
+    public void onDescendantInvalidated(@NonNull View child, @NonNull View target) {
+        super.onDescendantInvalidated(child, target);
+        if (hasSections() && org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+            // since API 26 a dirty child re-records its display list without going through the
+            // parent's drawChild, escaping the divider paint suppression above — dirty ourselves
+            // so the re-record happens inside drawChild
+            invalidate();
         }
     }
 
@@ -3334,13 +3354,13 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         return sectionsItemDecoration != null || bitmapSectionsItemDecoration != null;
     }
 
-    private ListSectionsDecoration sectionsItemDecoration;
+    public ListSectionsDecoration sectionsItemDecoration;
     private Utilities.CallbackReturn<View, Boolean> isSectionView;
     private Utilities.CallbackReturn<Integer, Boolean> isViewTypeSection;
-    private Utilities.Callback5<Canvas, RectF, Float, Float, Float> drawSectionBackground;
+    public Utilities.Callback5<Canvas, RectF, Float, Float, Float> drawSectionBackground;
     public ArrayList<Long> forcedSections;
-    private float sectionRadius;
-    private float[] sectionRadiusTop, sectionRadiusBottom;
+    public float sectionRadius;
+    public float[] sectionRadiusTop, sectionRadiusBottom;
     private int sectionPadding;
     private boolean sectionTopPadding;
     public boolean applyPaddingToSections = false;
@@ -3515,7 +3535,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         }
     }
 
-    private boolean ownSectionsBackground;
+    public boolean ownSectionsBackground;
 
     /**
      * The cards of the sections drawn by drawer, with their own rounded corners (canvas, rect, top radius, bottom radius,
@@ -3544,7 +3564,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                 view -> !(view instanceof TextInfoPrivacyCell || view instanceof ShadowSectionCell ||
                         view instanceof FiltersSetupActivity.HintInnerCell || view instanceof GraySectionCell ||
                         view instanceof CollapseTextCell ||
-                        (JustgramConfig.sectionsSeparatedHeaders && view instanceof HeaderCell)) && !Objects.equals(view.getTag(), TAG_NOT_SECTION);
+                        (JustgramConfig.sectionsSeparatedHeaders && view instanceof HeaderCell)) && !org.justgram.messenger.helpers.theme.M3SectionsHelper.isDetachedHeaderCell(view) && !Objects.equals(view.getTag(), TAG_NOT_SECTION);
         final Pair<Utilities.CallbackReturn<View, Boolean>, Utilities.CallbackReturn<Integer, Boolean>> callbacks =
                 cachedIsViewTypeShadow(this, isSectionView);
         setSections(callbacks.first, callbacks.second, padding, roundRadius, topPadding);
@@ -3677,6 +3697,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                         if (last) outRect.bottom = padding;
                     }
                 }
+                if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+                    org.justgram.messenger.helpers.theme.M3SectionsHelper.augmentItemOffsets(outRect, parent, view);
+                }
             }
         }
 
@@ -3755,6 +3778,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     }
 
     private void drawSectionsBackgroundsInternal(Canvas canvas) {
+
+        if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+            org.justgram.messenger.helpers.theme.M3SectionsHelper.drawSectionsBackgrounds(canvas, this);
+            return;
+        }
 
         if (isAnimating()) {
             if (sections == null) {
@@ -3895,6 +3923,13 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     }
 
     private void clipChild(Canvas canvas, View child) {
+        if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+            if (child != null && shouldClipChildToSection(child)) {
+                org.justgram.messenger.helpers.theme.M3SectionsHelper.clipChild(canvas, child, this);
+            }
+            return;
+        }
+
         if (bitmapSectionsItemDecoration != null || child == null || !shouldClipChildToSection(child) || !sectionsItemDecoration.isSectionItem.run(child) || !isVisualSectionItem(child))
             return;
 
@@ -3957,6 +3992,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     public Drawable getClipBackground(View child, boolean forceRound) {
         if (child.getParent() != this || !hasSections() || !isVisualSectionItem(child)) return null;
+
+        if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+            final Drawable m3 = org.justgram.messenger.helpers.theme.M3SectionsHelper.makeClipBackground(this, child);
+            if (m3 != null) return m3;
+        }
 
         boolean prev, next;
         int position = getChildAdapterPosition(child);
@@ -4046,7 +4086,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         };
     }
 
-    private boolean isVisualSectionItem(View view) {
+    public boolean isVisualSectionItem(View view) {
         if (bitmapSectionsItemDecoration != null) {
             return bitmapSectionsItemDecoration.isSectionItem(view);
         }

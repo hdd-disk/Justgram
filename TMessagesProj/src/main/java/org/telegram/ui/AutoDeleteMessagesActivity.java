@@ -113,7 +113,6 @@ public class AutoDeleteMessagesActivity extends BaseFragment implements Notifica
 
         checkBoxContainer = new LinearLayout(getContext());
         checkBoxContainer.setOrientation(LinearLayout.VERTICAL);
-        ThemeBind.backgroundColor(checkBoxContainer, Theme.key_windowBackgroundWhite);
         mainContainer.addView(checkBoxContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         HeaderCell headerCell = new HeaderCell(getContext());

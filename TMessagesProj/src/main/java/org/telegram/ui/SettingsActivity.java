@@ -1385,6 +1385,8 @@ updateAvatarHide();
             titleView.setTranslationX(icon == 0 ? dp(2) : 0);
             subtitleView.setTranslationX(icon == 0 ? dp(2) : 0);
 
+            org.justgram.messenger.helpers.theme.M3SectionsHelper.applySettingCellIcon(iconLayout, iconView, iconColorTop, iconColorBottom, iconBackground);
+
             iconBackground.setColor(iconColorTop, iconColorBottom);
             iconView.setImageResource(icon);
             if (isMonetSettingsStyle()) {
@@ -1406,6 +1408,13 @@ updateAvatarHide();
 
         @Override
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            if (org.justgram.messenger.helpers.theme.M3SectionsHelper.isEnabled()) {
+                super.onMeasure(
+                    MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(dp(twoLines ? 64 : 52), MeasureSpec.EXACTLY)
+                );
+                return;
+            }
             super.onMeasure(
                 MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(dp(mini ? 44 : twoLines ? 60 : 50), MeasureSpec.EXACTLY)
@@ -1434,8 +1443,17 @@ updateAvatarHide();
                 this.border = drawBorder;
             }
 
+            public int inu_monetColor;
+
             @Override
             public void draw(@NonNull Canvas canvas) {
+                if (inu_monetColor != 0) {
+                    paint.setShader(null);
+                    paint.setColor(inu_monetColor);
+                    android.graphics.Rect b = getBounds();
+                    canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), Math.min(b.width(), b.height()) / 2f, paint);
+                    return;
+                }
                 final float r = dp(10);
                 AndroidUtilities.rectTmp.set(getBounds());
                 matrix.reset();

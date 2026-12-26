@@ -1005,10 +1005,12 @@ public class MessageStatisticActivity extends BaseFragment implements Notificati
                         headerCell.setTopMargin(9);
                         headerCell.setPadding(0, 0, 0, AndroidUtilities.dp(8));
                         headerCell.setText(LocaleController.formatString("StatisticOverview", R.string.StatisticOverview));
+                        org.justgram.messenger.helpers.theme.M3SectionsHelper.markMerged(headerCell, false, true);
                     } else {
                         headerCell.setTopMargin(11);
                         headerCell.setPadding(0, 0, 0, 0);
                         headerCell.setText(LocaleController.formatString("PublicShares", R.string.PublicShares));
+                        org.justgram.messenger.helpers.theme.M3SectionsHelper.markMerged(headerCell, false, false);
                     }
                     break;
                 case 4:
