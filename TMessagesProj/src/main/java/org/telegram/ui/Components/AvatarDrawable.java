@@ -650,6 +650,10 @@ public class AvatarDrawable extends Drawable {
             if (roundRadius > 0) {
                 AndroidUtilities.rectTmp.set(0, 0, size, size);
                 canvas.drawRoundRect(AndroidUtilities.rectTmp, roundRadius, roundRadius, backgroundPaint);
+            } else if (org.justgram.messenger.JustgramConfig.material3Avatars) {
+                AndroidUtilities.rectTmp.set(0, 0, size, size);
+                int m3Rad = Math.round(size * 0.32f);
+                canvas.drawRoundRect(AndroidUtilities.rectTmp, m3Rad, m3Rad, backgroundPaint);
             } else {
                 canvas.drawCircle(size / 2.0f, size / 2.0f, size / 2.0f, backgroundPaint);
             }

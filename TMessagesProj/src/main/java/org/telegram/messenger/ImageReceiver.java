@@ -2607,11 +2607,20 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     }
 
     public int[] getRoundRadius() {
-        return roundRadius;
+        return getRoundRadius(false);
     }
 
     public int[] getRoundRadius(boolean includingEmpty) {
-        return !useRoundRadius && includingEmpty ? emptyRoundRadius : roundRadius;
+        int[] r = !useRoundRadius && includingEmpty ? emptyRoundRadius : roundRadius;
+        if (org.justgram.messenger.JustgramConfig.material3Avatars && r != null && useRoundRadius && r[0] > 0) {
+            float w = getImageWidth();
+            if (w <= 0) w = roundRect.width();
+            if (w > 0 && r[0] >= (w / 2f - 2f)) {
+                int m3Rad = Math.round(w * 0.32f);
+                return new int[]{m3Rad, m3Rad, m3Rad, m3Rad};
+            }
+        }
+        return r;
     }
 
     public Object getParentObject() {

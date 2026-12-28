@@ -74,6 +74,9 @@ public class M3MainTabsHelper {
     }
 
     private static float indicatorCenterY() {
+        if (JustgramConfig.hideTabsSubtitles) {
+            return BAR_HEIGHT / 2f;
+        }
         return VERTICAL_PADDING + INDICATOR_HEIGHT / 2f;
     }
 

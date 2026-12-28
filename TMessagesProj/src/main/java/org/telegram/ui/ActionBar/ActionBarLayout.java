@@ -1988,7 +1988,11 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         interpolated = CubicBezierInterpolator.EASE_OUT_QUINT.getInterpolation(animationProgress);
                     }
                 } else {
-                    interpolated = decelerateInterpolator.getInterpolation(animationProgress);
+                    if (org.justgram.messenger.JustgramConfig.m3NavigationAnimation) {
+                        interpolated = CubicBezierInterpolator.EmphasizedDecelerate.getInterpolation(animationProgress);
+                    } else {
+                        interpolated = decelerateInterpolator.getInterpolation(animationProgress);
+                    }
                 }
                 if (open) {
                     float clampedInterpolated = MathUtils.clamp(interpolated, 0, 1);
@@ -2284,7 +2288,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 fragment.onTransitionAnimationStart(true, false);
                 currentAnimation = new AnimatorSet();
                 currentAnimation.playTogether(animators);
-                currentAnimation.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
+                currentAnimation.setInterpolator(org.justgram.messenger.JustgramConfig.m3NavigationAnimation ? CubicBezierInterpolator.EmphasizedDecelerate : CubicBezierInterpolator.EASE_OUT_QUINT);
                 currentAnimation.setDuration(200);
                 currentAnimation.addListener(new AnimatorListenerAdapter() {
                     @Override
@@ -2836,7 +2840,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
 
                 currentAnimation = new AnimatorSet();
                 currentAnimation.playTogether(animators);
-                currentAnimation.setInterpolator(accelerateDecelerateInterpolator);
+                currentAnimation.setInterpolator(org.justgram.messenger.JustgramConfig.m3NavigationAnimation ? CubicBezierInterpolator.EmphasizedAccelerate : accelerateDecelerateInterpolator);
                 currentAnimation.setDuration(200);
                 currentAnimation.addListener(new AnimatorListenerAdapter() {
                     @Override

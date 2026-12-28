@@ -42,16 +42,8 @@ public class JustgramAppearanceSettingsActivity extends BaseFragment {
     private final static int ID_HIDE_CALL_BUTTON = 4;
     private final static int ID_APP_NAVIGATION_SETTINGS = 5;
     private final static int ID_CHAT_LIST_TITLE = 6;
-    private final static int ID_MD3_SWITCHES = 7;
-    private final static int ID_MD3_SLIDERS = 8;
-    private final static int ID_MD3_FABS = 9;
-    private final static int ID_MD3_SECTIONS = 10;
-    private final static int ID_MD3_AVATARS = 11;
-    private final static int ID_MD3_BOTTOM_TABS = 12;
-    private final static int ID_MD3_PROFILE_ACTIONS = 13;
-    private final static int ID_MD3_NAVIGATION_ANIMATION = 14;
-    private final static int ID_PREDICTIVE_BACK_MODE = 15;
-    private final static int ID_IOS_MESSAGE_INPUT_FIELD = 16;
+    private final static int ID_MD3_SETTINGS = 7;
+    private final static int ID_IOS_MESSAGE_INPUT_FIELD = 8;
 
     private final static int TITLE_MODE_DEFAULT = 0;
     private final static int TITLE_MODE_CUSTOM = 1;
@@ -125,21 +117,7 @@ public class JustgramAppearanceSettingsActivity extends BaseFragment {
 
         adapter.whiteSectionStart();
         items.add(SettingsActivity.SettingCell.Factory.of(ID_APP_NAVIGATION_SETTINGS, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.msg_list, getString(R.string.AppNavigation), null));
-        adapter.whiteSectionEnd();
-
-        items.add(UItem.asShadow(null));
-
-        adapter.whiteSectionStart();
-        items.add(UItem.asHeader(getString(R.string.MD3Settings)));
-        items.add(UItem.asCheck(ID_MD3_SWITCHES, getString(R.string.MD3Switches)).setChecked(JustgramConfig.material3Switches));
-        items.add(UItem.asCheck(ID_MD3_SLIDERS, getString(R.string.MD3Sliders)).setChecked(JustgramConfig.material3Sliders));
-        items.add(UItem.asCheck(ID_MD3_FABS, getString(R.string.MD3Fabs)).setChecked(JustgramConfig.material3Fabs));
-        items.add(UItem.asCheck(ID_MD3_SECTIONS, getString(R.string.MD3Sections)).setChecked(JustgramConfig.m3SectionsStyle));
-        items.add(UItem.asCheck(ID_MD3_AVATARS, getString(R.string.MD3Avatars)).setChecked(JustgramConfig.material3Avatars));
-        items.add(UItem.asCheck(ID_MD3_BOTTOM_TABS, getString(R.string.MD3BottomTabs)).setChecked(JustgramConfig.m3BottomTabs));
-        items.add(UItem.asCheck(ID_MD3_PROFILE_ACTIONS, getString(R.string.MD3ProfileActions)).setChecked(JustgramConfig.materialProfileActions));
-        items.add(UItem.asCheck(ID_MD3_NAVIGATION_ANIMATION, getString(R.string.MD3NavigationAnimation)).setChecked(JustgramConfig.m3NavigationAnimation));
-        items.add(UItem.asSettingsCell(ID_PREDICTIVE_BACK_MODE, getString(R.string.PredictiveBack), getPredictiveBackModeValue()));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_MD3_SETTINGS, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.msg_theme, getString(R.string.MD3Settings), null));
         adapter.whiteSectionEnd();
     }
 
@@ -194,79 +172,10 @@ public class JustgramAppearanceSettingsActivity extends BaseFragment {
             case ID_APP_NAVIGATION_SETTINGS:
                 presentFragment(new AppNavigationPreferencesActivity());
                 break;
-            case ID_MD3_SWITCHES:
-                JustgramConfig.material3Switches = !JustgramConfig.material3Switches;
-                applyMd3Change();
-                break;
-            case ID_MD3_SLIDERS:
-                JustgramConfig.material3Sliders = !JustgramConfig.material3Sliders;
-                applyMd3Change();
-                break;
-            case ID_MD3_FABS:
-                JustgramConfig.material3Fabs = !JustgramConfig.material3Fabs;
-                applyMd3Change();
-                break;
-            case ID_MD3_SECTIONS:
-                JustgramConfig.m3SectionsStyle = !JustgramConfig.m3SectionsStyle;
-                applyMd3Change();
-                break;
-            case ID_MD3_AVATARS:
-                JustgramConfig.material3Avatars = !JustgramConfig.material3Avatars;
-                applyMd3Change();
-                break;
-            case ID_MD3_BOTTOM_TABS:
-                JustgramConfig.m3BottomTabs = !JustgramConfig.m3BottomTabs;
-                applyMd3Change();
-                break;
-            case ID_MD3_PROFILE_ACTIONS:
-                JustgramConfig.materialProfileActions = !JustgramConfig.materialProfileActions;
-                applyMd3Change();
-                break;
-            case ID_MD3_NAVIGATION_ANIMATION:
-                JustgramConfig.m3NavigationAnimation = !JustgramConfig.m3NavigationAnimation;
-                applyMd3Change();
-                break;
-            case ID_PREDICTIVE_BACK_MODE:
-                showPredictiveBackModeDialog();
+            case ID_MD3_SETTINGS:
+                presentFragment(new JustgramMD3SettingsActivity());
                 break;
         }
-    }
-
-    private void applyMd3Change() {
-        JustgramConfig.saveConfig();
-        listView.adapter.update(true);
-        if (parentLayout != null) {
-            parentLayout.rebuildAllFragmentViews(true, true);
-        }
-    }
-
-    private CharSequence getPredictiveBackModeValue() {
-        switch (JustgramConfig.predictiveBackMode) {
-            case JustgramConfig.PREDICTIVE_BACK_OFF:
-                return getString(R.string.PredictiveBackOff);
-            case JustgramConfig.PREDICTIVE_BACK_STOCK:
-                return getString(R.string.PredictiveBackStock);
-            default:
-                return getString(R.string.PredictiveBackMaterial3);
-        }
-    }
-
-    private void showPredictiveBackModeDialog() {
-        if (getParentActivity() == null) {
-            return;
-        }
-        CharSequence[] items = new CharSequence[]{
-                getString(R.string.PredictiveBackOff),
-                getString(R.string.PredictiveBackStock),
-                getString(R.string.PredictiveBackMaterial3)
-        };
-        PopupUtils.showDialog(items, getString(R.string.PredictiveBack), JustgramConfig.predictiveBackMode, getContext(), index -> {
-            JustgramConfig.predictiveBackMode = index;
-            JustgramConfig.saveConfig();
-            if (listView != null) {
-                listView.adapter.update(true);
-            }
-        });
     }
 
     private CharSequence getChatListTitleValue() {

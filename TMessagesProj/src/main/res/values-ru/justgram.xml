@@ -46,6 +46,18 @@
     <string name="HideBottomTabsSubtitles">Скрыть подписи иконок в нижней панели</string>
     <string name="LiquidGlassOpacity">Прозрачность Liquid Glass</string>
     <string name="SeparateHeaders">Разделять заголовки разделов</string>
+    <string name="MD3Settings">Material Design 3</string>
+    <string name="MD3Switches">Переключатели</string>
+    <string name="MD3Sliders">Слайдеры</string>
+    <string name="MD3Fabs">Плавающие кнопки</string>
+    <string name="MD3Sections">Элементы списка</string>
+    <string name="MD3Avatars">Аватары</string>
+    <string name="MD3BottomTabs">Нижние вкладки</string>
+    <string name="MD3ProfileActions">Действия в профиле</string>
+    <string name="MD3NavigationAnimation">Анимация навигации</string>
+    <string name="PredictiveBackOff">Выкл.</string>
+    <string name="PredictiveBackStock">Системный</string>
+    <string name="PredictiveBackMaterial3">Material</string>
 
     <string name="AdaptiveChatTitle">Адаптивный заголовок чата</string>
     <string name="HideCallButton">Скрыть кнопку звонка в личных сообщениях</string>
